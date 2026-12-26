@@ -153,7 +153,7 @@ def krakow():
     n, fps = 44, 8
     a = loop(klip(FILMS / "spectrogram_krakow.mp4", 0, 5.1, fps, w, h, cx=0.55, ostrosc=0.4, wolniej=3.0), n)
     b = loop(klip(FILMS / "map_krakow.mp4", 0.3, 5.1, fps, w, h, ostrosc=0.25, wolniej=1.7), n)
-    pair("krakow", ("sound_krakow.avi", "wave", a), ("map_krakow.avi", "globe", b), n, fps, "27.03.2026")
+    pair("krakow", ("sound_krakow.avi", "wave", a), ("map_simulation.avi", "globe", b), n, fps, "27.03.2026")
 
 
 def yellow_boxes(path: Path, t0: float, dur: float, fps: int) -> list[tuple[float, float] | None]:
