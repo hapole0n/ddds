@@ -222,7 +222,7 @@ def night():
     n, fps = 50, 8
     a = loop(klip(FILMS / "two_in_the_morning.mp4", 0, 5.5, fps, w, h, ostrosc=0.25, wolniej=1.5), n)
     b = loop(klip(FILMS / "capybara_krakow.mp4", 0, 4.6, fps, w, h, cy=0.6, ostrosc=0.25, wolniej=1.7), n)
-    pair("night", ("two_in_the_morning.avi", "moon", a), ("capybara.avi", "capybara", b), n, fps, "03.2026")
+    pair("night", ("2_am.avi", "moon", a), ("capybara.avi", "capybara", b), n, fps, "03.2026")
 
 
 def range_test():
@@ -315,7 +315,7 @@ def flight_film():
         lamp(s, Box(b.r - 92, b.y + 6, 86, 22), bool(r and r["alarm"]))
         s.taskbar([("wave", "what three places hear"), ("radar", "where it is")], f"{t:4.1f} s", active=1)
         out.append(s.gotowa())
-    print("flight", zapisz(out, ASSETS / "flight.webp", 1000 // fps, 74) / 1e6)
+    print("flight", zapisz(out, ASSETS / "flight.webp", 1000 // fps, 60) / 1e6)
     return out
 
 

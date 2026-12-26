@@ -1,0 +1,164 @@
+[English](README.md) | **Polski**
+
+![DDDS: ekran radaru w Rzeszowie robi się purpurowy, gdy telefon odtwarza dźwięk drona, obok spektrogram na żywo z programu do nauki](docs/assets/banner.webp)
+
+[![CI](https://github.com/hapole0n/ddds/actions/workflows/ci.yml/badge.svg)](https://github.com/hapole0n/ddds/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/demo-Python_3.11+-000080)
+![Licencja](https://img.shields.io/badge/licencja-teksty_zastrzeżone,_demo_MIT-808080)
+
+# DDDS, Distributed Drone Detection System
+
+DDDS wykrywa małe, nisko lecące drony, przede wszystkim po dźwięku. Słucha przez 4 do 8 mikrofonów, mówi, czy słyszy drona, i pokazuje na radarze kierunek, z którego dobiega dźwięk. W 2026 roku zajął 2. miejsce z 16 na Detect and Defend w Rzeszowie, a razem z zespołem AeroRozum 2. miejsce z 18 w zadaniu Counter UAS w Tampere.
+
+**Kod nie jest publiczny: to moja własna praca i zachowuję ją na potrzeby produktu.** Ta strona pokazuje, co system robi. W folderze [`demo/`](demo) jest osobny, mały program do nauki o tej samej fizyce, napisany na potrzeby tej strony.
+
+![Drugie miejsce w Rzeszowie i nagroda w Tampere](docs/assets/stages.webp)
+
+<sub>Zdjęcia: European Defense Tech Hub (Rzeszów), Ultrahack (Tampere).</sub>
+
+## Co działało na żywo
+
+Na pokazach DDDS pracował na jednym laptopie, do którego było podłączonych naraz od 4 do 8 zewnętrznych mikrofonów.
+
+- **Rozpoznanie drona po dźwięku.** Sieć neuronowa odróżnia drona od wiatru, samochodu i agregatu prądotwórczego.
+- **Kierunek do drona,** wyznaczony z różnic czasu, w jakim dźwięk dociera do poszczególnych mikrofonów.
+- **Radar i mapa na ekranie.** Na filmie u góry telefon odtwarza dźwięk drona, a radar zmienia kolor z niebieskiego na purpurowy.
+
+![Kraków: spektrogram dźwięku na żywo i mapa DDDS z symulacją](docs/assets/krakow.webp)
+
+<sub>Kraków, marzec 2026. Po lewej spektrogram na żywo: ostatnie pięć sekund dźwięku, z prawej strony jego głośność. Po prawej mapa, na której działa **symulacja** węzłów i dronów. Napisy na tym ekranie są rozmyte.</sub>
+
+## Co jest dopiero w planach
+
+Tych rzeczy jeszcze nie zbudowaliśmy:
+
+- plan: tanie węzły, które same wykonują obliczenia,
+- plan: sieć mesh między węzłami, działająca bez internetu,
+- plan: skaner radiowy obok mikrofonów,
+- plan: pozycja drona wyznaczana z kilku węzłów,
+- plan: ranking według wartości chronionego miejsca, pozostałego czasu i pewności wykrycia,
+- plan: alerty dla operatora.
+
+![Schemat: część, która działała na żywo, i część planowana](docs/assets/scheme.pl.svg)
+
+Następny film to rysunek planu. Teren, zasięg 1,5 km i wszystkie liczby na nim są wymyślone.
+
+![Planowana sieć węzłów na wymyślonym terenie, z rankingiem dla operatora](docs/assets/network.webp)
+
+## Wydarzenia w 2026 roku
+
+| Kiedy | Wydarzenie | Co pokazaliśmy | Wynik |
+|---|---|---|---|
+| 6-8 marca | Detect and Defend, Rzeszów | dźwięk, kierunek, radar | **2. miejsce z 16** |
+| 26-28 marca | EUDIS Defence Hackathon, Kraków | spektrogram na żywo, mapa z symulacją | bez nagrody |
+| 9-11 czerwca | Drone Innovation Hackathon 2, Tampere | wspólny system z AeroRozum: dźwięk i kamery | **2. miejsce z 18** |
+| 19-21 czerwca | European Defense Tech Hackathon, Warszawa | z AeroRozum, projekt 3D: Kateryna Zinchuk | udział |
+
+W Tampere wspólny system wykrył drony we wszystkich próbach na poziomach 1 i 2 oraz w 3 z 4 prób na poziomie 3. Detektory z kamerami przygotował zespół AeroRozum. Na filmie poniżej ich detektor ruchu śledzi małego drona w Nokia Arena, a okno po prawej go powiększa.
+
+![Detektor ruchu AeroRozum śledzi małego drona w Nokia Arena](docs/assets/arena.webp)
+
+![Cztery detektory w Nokia Arena i trzy osoby z DDDS](docs/assets/tampere.webp)
+
+W czerwcu 2026 roku detektory były też sprawdzane na poligonie pod Warszawą, przy kontrolowanych wybuchach.
+
+![Próba na poligonie pod Warszawą, kamera zwykła i termowizyjna, oraz zdjęcie z hackathonu](docs/assets/range_test.webp)
+
+Więcej zdjęć, dzień po dniu (po angielsku): [docs/timeline.md](docs/timeline.md). Strona o detektorze ruchu: [docs/motion-detector.md](docs/motion-detector.md).
+
+## Demo do nauki: program, który słyszy drona
+
+`demo/` to pakiet w Pythonie, który potrzebuje tylko numpy. Tworzy sztuczne dźwięki (dron, wiatr, samochód, agregat), rozpoznaje drona i ustala, gdzie on jest. **To nie jest kod DDDS i jego wyniki nic o DDDS nie mówią.**
+
+![Demo: sztuczny dron przelatuje obok trzech miejsc nasłuchu, włącza się alarm, a kierunki się przecinają](docs/assets/flight.webp)
+
+### Co zmierzyło demo
+
+Test objął 3000 jednosekundowych okien, w połowie z nich był dron o głośności od -20 do 15 dB względem tła. Żadne z nich nie służyło do uczenia (do tego było 4000 innych okien).
+
+| | Mała sieć | Sam wynik grzebienia |
+|---|---|---|
+| pole pod krzywą ROC | **0,944** | 0,784 |
+| wykryte drony przy 1 % fałszywych alarmów | **73 %** | 5 % |
+| to samo, gdy dron jest głośniejszy niż -5 dB | 97 do 100 % | 0 do 23 % |
+
+![Krzywe ROC i wykrywanie w zależności od szumu](docs/assets/detection.png)
+
+- Przez 21 minut wiatru, ruchu ulicznego i agregatów pomyliło się 6 pojedynczych okien, a alarm (trzy okna z pięciu) ani razu się nie włączył.
+- Kierunek z dwóch mikrofonów oddalonych o 0,5 m: mediana błędu od 1,2 do 1,6 stopnia, gdy dron jest do 60 stopni w bok, przy 0 dB. Przy 75 stopniach błąd wynosi 4,4 stopnia.
+- Pozycja z czterech mikrofonów ustawionych w kwadrat o boku 20 m, dron wisi nieruchomo 60 m dalej: mediana błędu 0,6 m. Kwadrat o boku 1 m myli się o 49 m, ale kierunek podaje z błędem 0,4 stopnia.
+- **Kosę spalinową program bierze za drona w 99,5 % okien.** Nie było jej w uczeniu, a jej dźwięk ma taki sam grzebień.
+
+Wszystkie liczby są w pliku [`demo/results.json`](demo/results.json). `dronehear evaluate` liczy je od nowa w 4 do 8 minut.
+
+### Jedna rzecz dokładniej: po co kilka małych grup mikrofonów
+
+![Błąd pozycji i kierunku dla kwadratów w trzech rozmiarach](docs/assets/place.png)
+
+Od rozmiaru kwadratu zależy, jak dobrze cztery mikrofony mierzą odległość, dlatego jeden szeroki kwadrat wydaje się najlepszy. Sprawdza się jednak tylko wtedy, gdy dron wisi w miejscu. Lecący dron zbliża się do jednego mikrofonu, a oddala od drugiego, więc opóźnienie zmienia się w trakcie pomiaru i korelacja się rozpada. W sześciu symulowanych lotach mediana błędu kwadratu o boku 20 m wyniosła 91 m.
+
+Trzy małe kwadraty o boku 1 m, z których każdy podaje tylko kierunek, miały w tych samych lotach 3,1 m. W małej grupie wszystkie mikrofony słyszą prawie to samo, a miejsce wynika z przecięcia kierunków. Więcej (po angielsku): [docs/direction.md](docs/direction.md), [docs/detection.md](docs/detection.md).
+
+### Co poszło nie tak i co zmieniłem
+
+| Błąd w demo | Jak się objawił | Zmiana |
+|---|---|---|
+| Okna dźwięku były ucinane bez wyciszenia. Ucięte brzegi silnego, niskiego szumu wiatru wypadają w każdym kanale w tej samej chwili. | Pozycja zawsze wypadała na środku mikrofonów | Łagodne wyciszenie brzegów przed korelacją i test z wiatrem |
+| Dla lecącego źródła program brał odległość z chwili słyszenia zamiast z chwili wysłania dźwięku. | Test oczekiwał 1096 Hz z efektu Dopplera, a wyszło 1087 | Chwila wysłania jest obliczana z czasu dotarcia |
+| Jeden kwadrat o boku 20 m dla lecącego drona. | Mediana błędu 91 m | Trzy małe kwadraty i przecięcie kierunków |
+| Mediana krocząca była liczona dla oszczędności tylko co ósmą częstotliwość. | Do 23 dB błędu w pojedynczych punktach | Dokładna mediana, przyspieszona przez `np.partition` |
+| Sam wynik grzebienia jako detektor. | 5 % wykrytych przy 1 % fałszywych alarmów | 15 cech i mała sieć |
+
+### Uruchomienie
+
+```bash
+git clone https://github.com/hapole0n/ddds
+cd ddds/demo
+python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+pytest                                               # 45 testów
+dronehear demo                                       # przelot obok trzech miejsc nasłuchu
+dronehear synth drone.wav --kind car --snr 5         # samochód i dron w pliku wav
+dronehear listen drone.wav                           # albo własny plik wav
+pip install -e ".[mic]" && dronehear mic             # mikrofon komputera
+```
+
+Notatnik [`hears_a_drone.ipynb`](demo/notebooks/hears_a_drone.ipynb) pokazuje każdy krok na wykresach.
+
+## Zawartość
+
+| Folder | Co w nim jest |
+|---|---|
+| [`demo/`](demo) | pakiet do nauki `dronehear`, testy, notatnik, `results.json` |
+| [`docs/`](docs) | [wykrywanie](docs/detection.md), [kierunek](docs/direction.md), [detektor ruchu](docs/motion-detector.md), [kalendarium](docs/timeline.md), zdjęcia |
+| [`tools/`](tools) | skrypty, które rysują obrazy na tej stronie |
+
+Pełne filmy są w [wydaniu](https://github.com/hapole0n/ddds/releases/latest).
+
+## Ograniczenia
+
+- Ta strona nie podaje zasięgu ani odsetka błędów samego DDDS.
+- Demo zna tylko sztuczne dźwięki. Nie było sprawdzane na nagraniach prawdziwych dronów, nie ma w nim echa, a dźwięki testowe tworzy ten sam program co dźwięki do uczenia.
+- Polecenie `dronehear mic` nie było próbowane z prawdziwym mikrofonem.
+
+## Dołącz albo zainwestuj
+
+Zespół tworzą teraz Oleh Kropyva (założyciel) i Dmytro Verheles. Szukam osób, które znają się na:
+
+- dźwięku i sieciach neuronowych,
+- sprzęcie i płytkach elektronicznych,
+- C lub C++ i oprogramowaniu wbudowanym,
+
+a także inwestorów. Proszę pisać na adres **mail@kropyva.com**.
+
+## O projekcie
+
+Założyciel: Oleh Kropyva, student studiów magisterskich na Politechnice Lubelskiej. Składy: w Rzeszowie Denys Kril i Karol Skroban, w Krakowie Denys Kril, Ihor Paukov i Aleks Nowacki, w Tampere Dmytro Verheles i Illia Lipsha oraz Yehor Tereshchenko i Vladyslav Stadnichuk z AeroRozum. Byłem kapitanem DDDS.
+
+![Druga w nocy w Rzeszowie i kapibara zespołu w Krakowie](docs/assets/night.webp)
+
+Zdjęcia w `docs/diary/` trafiły do gita w grudniu 2026 roku, każdy commit ma datę zrobienia zdjęcia. Wszystko inne ma datę dnia, w którym powstało.
+
+## Licencja
+
+Teksty, rysunki, zdjęcia i filmy: wszelkie prawa zastrzeżone, zobacz [LICENSE](LICENSE). Program w `demo/` i skrypty w `tools/`: MIT. Zdjęcia European Defense Tech Hub i Ultrahack należą do ich autorów i nie obejmuje ich żadna licencja z tej strony.

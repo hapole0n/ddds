@@ -12,7 +12,7 @@ In June 2026 DDDS joined the team AeroRozum for the counter-UAS challenge of the
 
 ## What is in the public repository
 
-An earlier, simpler version is in the teammates' repository [Yegmina/UltrahackNOKIA-CounterUAS](https://github.com/Yegmina/UltrahackNOKIA-CounterUAS), function `detect_rgb_motion`:
+An earlier, simpler version is in the teammates' repository `UltrahackNOKIA-CounterUAS`, function `detect_rgb_motion`:
 
 1. the frame becomes grey and is blurred with a 7x7 filter,
 2. the previous frame is subtracted, differences above 22 of 255 count as motion,

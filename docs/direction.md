@@ -16,13 +16,13 @@ Four microphones make six pairs, and every pair gives one delay. All points with
 
 ![Error of position and direction against distance](assets/place.png)
 
-The size of the square decides. With 1 m between the microphones the direction is good, but the distance is almost a guess: far away, the curves run nearly parallel. With 20 m the position is good to about a metre at 80 m, as long as the drone hangs still.
+The size of the square decides. With 1 m between the microphones the direction is good, but the distance is almost a guess: far away, the curves run nearly parallel. With 20 m the median error is 0.6 m at 60 m, as long as the drone hangs still. Between 80 and 120 m the drone sinks into the noise and every size of the square loses it.
 
 ## When the drone flies
 
 A flying drone comes closer to one microphone and goes away from another, so each hears a slightly different tone (the Doppler effect), and the delay changes while it is being measured. For microphones 20 m apart it changes by several milliseconds in a second. The shifted signals no longer agree, and the error grows from centimetres to tens of metres.
 
-What works in the simulation: several small squares far from each other. Every one finds only its direction, from a quarter of a second of sound, and the directions are crossed.
+What works in the simulation: several small squares far from each other. Every one finds only its direction, from a quarter of a second of sound, and the directions are crossed. In six flights the median error was 3.1 m, against 91 m for one 20 m square. A part of the 3.1 m is the time that the sound needs to arrive: from 100 m it is 0.3 s, and the drone has flown almost 4 m by then.
 
 ![A drone flies past three listening places](assets/flight.webp)
 
@@ -30,4 +30,4 @@ DDDS showed the direction live. The position from several nodes is planned.
 
 ## Clocks
 
-Microphones on one sound card share one clock. Separate nodes do not. In the simulation, with a 20 m square and a drone 60 m away, a clock error of 1 ms already gives an error of several metres (the numbers are in [`results.json`](../demo/results.json), section `clocks`). Crossing directions is easier here too: the clocks inside one node agree, and between the nodes a few milliseconds do not matter.
+Microphones on one sound card share one clock. Separate nodes do not. In the simulation, with a 20 m square and a drone 60 m away, a clock error of 1 ms already gives an error of 15 m ([`results.json`](../demo/results.json), section `clocks`). Crossing directions is easier here too: the clocks inside one node agree, and between the nodes a few milliseconds do not matter.
