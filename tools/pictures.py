@@ -1,8 +1,9 @@
 """Draws the pictures of the README and of docs/.
 
-python tools/pictures.py [names]            all, or some of: banner krakow arena events_photos flight network night range
+python tools/pictures.py [names]            all, or some of: model banner post post_views krakow arena events_photos flight network night range
                                             comb detection place distance events scheme
 python tools/pictures.py --films DIR ...    folder with the films of the release (default: films/)
+python tools/pictures.py --renders DIR model   the label on the pictures of the 3D model; the renders without it are not in the repository
 
 Needs ffmpeg, matplotlib, pillow and the package from demo/. Pictures without films need only Python.
 """
@@ -30,11 +31,14 @@ from dronehear.synth import drone, generator  # noqa: E402
 from matplotlib import colormaps  # noqa: E402
 from okna import BLACK, GOLD, GRID, NAVY, RED, SCOPE, SHADOW, WHITE, Box  # noqa: E402
 from ostre import Ostry, kadr, klip, zapisz  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageDraw  # noqa: E402
 from wykres import okno, plt  # noqa: E402
 
 ASSETS, PHOTOS, DIARY = ROOT / "docs/assets", ROOT / "docs/photos", ROOT / "docs/diary"
+MODEL = ROOT / "docs/model"  # pictures of the 3D model, not photos
 FILMS = ROOT / "films"
+RENDERS = ROOT / "renders"  # DDDS_enclosure.png, DDDS_microphones.png, DDDS_exploded.png
+PLANNED = "3D model: planned, not built yet"
 CYAN, PALE = (90, 220, 230), (120, 160, 165)
 RESULTS = ROOT / "demo/results.json"
 
@@ -113,28 +117,65 @@ def lamp(s, b: Box, on: bool, off_text="listening"):
 
 
 def banner():
-    fps, n = 8, 56
+    fps, n = 8, 96
     pw, ph = o.Screen.picture_size(268, 226)
-    film = loop(klip(FILMS / "radar_rzeszow.mp4", 0, 5.4, fps, pw, ph, ostrosc=0.25, wolniej=1.5), n)
-    snd = Sound()
+    radar = loop(klip(FILMS / "radar_rzeszow.mp4", 0, 6.2, fps, pw, ph, ostrosc=0.25, wolniej=1.7), n)
+    # cy=0 with this zoom leaves out the label at the bottom of the film, the title of the window says the same
+    post = klip(FILMS / "post_3d_model.mp4", 0, 12, fps, pw, ph, cy=0.0, zoom=1.14, denoise="hqdn3d=2:2:6:6", ostrosc=0.4)
     base = Ostry(840, 280)
     facts = [("radar", "2nd of 16, Rzeszów, March 2026"), ("camera", "2nd place, Tampere, June 2026"), ("wave", "teaching demo: demo/")]
     intro(base, 10, 10, 292, 236, "ddds", "radar", "DDDS", ["Finds small drones by the", "sound of their propellers."], facts, ["Distributed Drone Detection System"])
     out = []
     for i in range(n):
         s = base.copy()
-        s.player(294, 16, 268, 226, "radar_rzeszow.avi", "radar", film[i], i / (n - 1), clock(i / fps), active=False)
-        c = s.window(566, 24, 268, 226, "teaching demo, not DDDS", "wave", status=["synthetic sound", "tones up to 2 kHz"])
-        t = 5.0 + i * 0.3
-        r = snd.now(t)
-        pic = Box(c.x + 1, c.y + 1, c.w - 2, c.h - 28)
-        s.foto(pic, snd.waterfall(t, pic.w, pic.h))
-        p = float(r["p"].max()) if r else 0.0
-        s.progress(Box(c.x + 1, c.b - 24, c.w - 82, 21), p, RED if r and r["alarm"] else NAVY)
-        lamp(s, Box(c.r - 78, c.b - 24, 76, 21), bool(r and r["alarm"]))
-        s.taskbar([("radar", "ddds"), ("radar", "radar_rzeszow.avi"), ("wave", "teaching demo")], "2026", active=2)
+        s.player(294, 16, 268, 226, "radar in Rzeszów, shown live", "radar", radar[i], i / (n - 1), clock(i / fps), active=False)
+        s.player(566, 24, 268, 226, "3D model: planned, not built yet", "player", post[min(i, len(post) - 1)], i / (n - 1), clock(i / fps))
+        s.taskbar([("radar", "ddds"), ("radar", "shown live"), ("player", "3D model, planned")], "2026", active=2)
         out.append(s.gotowa())
-    print("banner", zapisz(out, ASSETS / "banner.webp", 1000 // fps, 80) / 1e6)
+    print("banner", zapisz(out, ASSETS / "banner.webp", 1000 // fps, 74, kmax=1) / 1e6)
+
+
+def model():
+    """docs/model/ from the renders: every picture says inside that the post is not built. Metadata is left behind."""
+    for name in ("enclosure", "microphones"):
+        im = Image.open(RENDERS / f"DDDS_{name}.png").convert("RGB")
+        tag = o.Screen(o.Screen(1, 1).width(PLANNED, "uib") + 20, 24)
+        tag.raised(Box(0, 0, tag.w, tag.h))
+        tag.rect(Box(2, 2, tag.w - 4, tag.h - 4), NAVY)
+        tag.text(tag.w // 2, tag.h // 2, PLANNED, "uib", WHITE, anchor="mm")
+        big = tag.big(4)
+        im.paste(big, (260, im.height - big.height - 24))  # post_views() cuts up to 175 px from the left
+        im.save(MODEL / f"model-{name}.webp", quality=88, method=6)
+    s = o.Screen(1, 1)
+    s.im = Image.open(RENDERS / "DDDS_exploded.png").convert("RGB")
+    s.d = ImageDraw.Draw(s.im)
+    s.text(2708, 1901, PLANNED, "drawing", (17, 42, 71), anchor="rs")  # over the two lines in the corner, in their letters
+    s.im.save(MODEL / "model-exploded.webp", quality=90, method=6)
+
+
+def post():
+    """The planned listening post, a 3D model: the film around it."""
+    fps, w, h = 8, 802, 452
+    frames = klip(FILMS / "post_3d_model.mp4", 0, 12, fps, w, h, denoise="hqdn3d=3:3:8:8", ostrosc=0.3)
+    out = []
+    for i, f in enumerate(frames):
+        s = Ostry(840, 541)
+        s.player(14, 4, w + 10, h + 53, "planned_post.avi, 3D model, not built yet", "player", f, i / (len(frames) - 1), clock(i / fps))
+        s.taskbar([("player", "planned_post.avi"), ("info", "3D model, planned")], "12.2026", active=0)
+        out.append(s.gotowa())
+    print("post", zapisz(out, ASSETS / "post.webp", 1000 // fps, 62, kmax=1) / 1e6)
+
+
+def post_views():
+    """Two close views of the 3D model and the exploded view. The crops keep the label of model() whole."""
+    s = Ostry(840, 352)
+    photo_window(s, 8, 8, 408, 306, "microphones.bmp", "wave", MODEL / "model-microphones.webp", 0.42, 0.5, status=["3D model: planned, not built yet"], active=False)
+    photo_window(s, 424, 8, 408, 306, "enclosure.bmp", "sun", MODEL / "model-enclosure.webp", 0.5, 0.5, status=["3D model: planned, not built yet"])
+    s.taskbar([("wave", "microphones.bmp"), ("sun", "enclosure.bmp")], "12.2026", active=1)
+    Image.fromarray(s.gotowa()).save(ASSETS / "post-close.webp", quality=88, method=6)
+    s = Ostry(840, 678)
+    photo_window(s, 2, 2, 836, 674, "exploded_view.bmp, 3D model", "motor", MODEL / "model-exploded.webp", status=["3D model: planned, not built yet", "click: full size"])
+    Image.fromarray(s.gotowa()).save(ASSETS / "post-exploded.webp", quality=90, method=6)
 
 
 def pair(name, left, right, n, fps, date, h=300, quality=80):
@@ -491,17 +532,20 @@ def events_map():
     okno(fig, ASSETS / "events.png", "events_2026.bmp", "globe", ["DDDS in 2026", "outlines: Natural Earth"])
 
 
-ALL = {"banner": banner, "krakow": krakow, "arena": arena, "events_photos": events_photos, "flight": flight_film, "network": network, "night": night, "range": range_test,
+ALL = {"model": model, "banner": banner, "post": post, "post_views": post_views, "krakow": krakow, "arena": arena, "events_photos": events_photos, "flight": flight_film, "network": network, "night": night, "range": range_test,
        "comb": comb_chart, "detection": detection_chart, "place": place_chart, "distance": distance_chart, "events": events_map}
 
 
 def main() -> None:
-    global FILMS
+    global FILMS, RENDERS
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("names", nargs="*", metavar="name")
     ap.add_argument("--films", type=Path, default=FILMS)
+    ap.add_argument("--renders", type=Path, default=RENDERS)
     a = ap.parse_args()
-    FILMS = a.films
+    FILMS, RENDERS = a.films, a.renders
+    if not a.names and not RENDERS.is_dir():
+        del ALL["model"]  # its result is in docs/model/
     for name in a.names or ALL:
         ALL[name]()
         print(name, "done", flush=True)

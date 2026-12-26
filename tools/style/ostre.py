@@ -76,9 +76,9 @@ class Ostry(Screen):
         return duzy
 
 
-def zapisz(klatki, path, ms, quality=82, method=4):
-    """Animated WebP. ms: one number or a list. Keep it under 6 MB for a README."""
+def zapisz(klatki, path, ms, quality=82, method=4, kmax=30):
+    """Animated WebP. ms: one number or a list. Keep it under 6 MB for a README. kmax=1 stores every frame whole: no old blocks stay in a slowly changing sky."""
     ims = [Image.fromarray(k) for k in klatki]
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    ims[0].save(path, save_all=True, append_images=ims[1:], duration=ms, loop=0, quality=quality, method=method, minimize_size=False, kmax=30, sharp_yuv=True)
+    ims[0].save(path, save_all=True, append_images=ims[1:], duration=ms, loop=0, quality=quality, method=method, minimize_size=False, kmax=kmax, sharp_yuv=True)
     return Path(path).stat().st_size

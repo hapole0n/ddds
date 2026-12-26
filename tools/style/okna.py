@@ -43,6 +43,7 @@ _FILES = {
     "h1s": ("LiberationSans-Bold.ttf", 30),
     "h1": ("LiberationSans-Bold.ttf", 34),
     "h0": ("LiberationSans-Bold.ttf", 46),
+    "drawing": ("RobotoCondensed-Medium.ttf", 37),
     "term": ("VT323-Regular.ttf", 16),
     "term2": ("VT323-Regular.ttf", 32),
 }
