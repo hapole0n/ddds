@@ -1,6 +1,8 @@
 **English** | [Polski](README.pl.md)
 
-![DDDS: the radar screen in Rzeszow turns magenta when a phone plays a drone, next to it a simulated spectrogram from the teaching demo, which is not DDDS](docs/assets/banner.webp)
+![DDDS: the radar screen in Rzeszow, shown live, turns magenta when a phone plays a drone. Next to it a 3D model of the listening post, planned, not built yet](docs/assets/banner.webp)
+
+<sub>Left film: the radar, shown live in Rzeszów. Right film: **3D model, planned, not built yet**.</sub>
 
 [![CI](https://github.com/hapole0n/ddds/actions/workflows/ci.yml/badge.svg)](https://github.com/hapole0n/ddds/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/demo-Python_3.11+-000080)
@@ -24,12 +26,36 @@ At the demonstrations DDDS ran on one laptop with 4 to 8 external microphones co
 
 - **Recognising a drone by its sound.** A neural network on the sound tells a drone from the wind, a car and a generator.
 - **The direction to the drone,** from the differences between the times at which the sound reaches the microphones.
-- **The radar on the screen.** In the film at the top a phone plays a drone, and the radar turns from blue to magenta.
+- **The radar on the screen.** In the radar film at the top a phone plays a drone, and the radar turns from blue to magenta.
 - **The map on the screen.** In Kraków it was shown with simulated nodes and drones, not with real ones.
 
 ![Krakow: the live spectrogram of the sound, and the map of DDDS with a simulation](docs/assets/krakow.webp)
 
 <sub>Kraków, March 2026. Left: live spectrogram, the last five seconds of sound, with the loudness on the right. Right: the map running a **simulation** of nodes and drones. Texts on that screen are blurred.</sub>
+
+## The planned post
+
+![Film of a 3D model: the listening post in a foggy field, the camera goes around it and a drone flies past. Planned, not built yet](docs/assets/post.webp)
+
+**3D model, planned, not built yet.** The film in full size is in the [release](https://github.com/hapole0n/ddds/releases/tag/v1.0.0).
+
+This is how one listening post could look. What its parts are meant for:
+
+- **Four microphones on arms** hear the sound at slightly different times, and the direction is calculated from these differences. Foam covers keep the wind off them.
+- **The wind sensor** on top tells how much of the noise can come from the wind. **The weather sensor** at the side measures the temperature, because the speed of sound depends on it.
+- **The LoRa antenna** is for radio messages to other posts, without the internet.
+- **The solar panel** charges the **LiFePO4 battery** in the box, where the electronics board is too.
+- **The tripod** has legs of adjustable length for uneven ground, and the tube above it sets the height of the microphones.
+
+![Two close views of the 3D model: the microphones with the wind sensor, and the box with the solar panel and the weather sensor. Planned, not built yet](docs/assets/post-close.webp)
+
+3D model, planned, not built yet.
+
+[![Exploded view of the 3D model with the names of 27 parts. The post is planned, not built yet](docs/assets/post-exploded.webp)](docs/model/model-exploded.webp)
+
+3D model, planned, not built yet. A click opens the full size.
+
+<sub>3D design of the post for EDTH in Warsaw: Kateryna Zinchuk. This model: Blender, December 2026, after the blueprint by Ihor Paukov (15.04.2026).</sub>
 
 ## What is only planned
 
@@ -145,7 +171,7 @@ The notebook [`hears_a_drone.ipynb`](demo/notebooks/hears_a_drone.ipynb) goes th
 | Folder | What |
 |---|---|
 | [`demo/`](demo) | teaching package `dronehear`, tests, notebook, `results.json` |
-| [`docs/`](docs) | [detection](docs/detection.md), [direction](docs/direction.md), [motion detector](docs/motion-detector.md), [timeline](docs/timeline.md), photos |
+| [`docs/`](docs) | [detection](docs/detection.md), [direction](docs/direction.md), [motion detector](docs/motion-detector.md), [timeline](docs/timeline.md), photos, pictures of the 3D model |
 | [`tools/`](tools) | scripts that draw the pictures on this page |
 
 Films in full length are in the [release](https://github.com/hapole0n/ddds/releases/tag/v1.0.0).
@@ -176,4 +202,4 @@ The photos in `docs/diary/` were put into git in December 2026, each commit carr
 
 ## Licence
 
-Texts, drawings, photos and films: all rights reserved, see [LICENSE](LICENSE). The program in `demo/` and the scripts in `tools/`: MIT. Photos by European Defense Tech Hub and Ultrahack belong to their authors and are not covered by any licence here.
+Texts, drawings, photos, films and the pictures of the 3D model: all rights reserved, see [LICENSE](LICENSE). The program in `demo/` and the scripts in `tools/`: MIT. Photos by European Defense Tech Hub and Ultrahack belong to their authors and are not covered by any licence here.

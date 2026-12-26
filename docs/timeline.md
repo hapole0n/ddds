@@ -43,3 +43,7 @@ With AeroRozum. The 3D design was made by Kateryna Zinchuk. The detectors were a
 | 19 June, 21:23: with two cases | Kateryna Zinchuk and Oleh Kropyva |
 |---|---|
 | ![Arriving](diary/2026-06-19_21-23_warsaw.webp) | ![In Warsaw](photos/warsaw-oleh-kateryna.webp) |
+
+## December: 3D model of the planned post
+
+A new 3D model shows the listening post, which is planned and not built yet: [film and exploded view](../README.md#the-planned-post). 3D design of the post for EDTH in Warsaw: Kateryna Zinchuk. This model: Blender, December 2026, after the blueprint by Ihor Paukov (15.04.2026).

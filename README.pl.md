@@ -1,6 +1,8 @@
 [English](README.md) | **Polski**
 
-![DDDS: ekran radaru w Rzeszowie robi się purpurowy, gdy telefon odtwarza dźwięk drona, obok symulowany spektrogram z programu do nauki, który nie jest częścią DDDS](docs/assets/banner.webp)
+![DDDS: ekran radaru w Rzeszowie, pokazany na żywo, robi się purpurowy, gdy telefon odtwarza dźwięk drona. Obok model 3D stanowiska nasłuchowego, które jest w planach i jeszcze nie powstało](docs/assets/banner.webp)
+
+<sub>Lewy film: radar pokazany na żywo w Rzeszowie. Prawy film: **model 3D, stanowisko jest w planach i jeszcze nie powstało**.</sub>
 
 [![CI](https://github.com/hapole0n/ddds/actions/workflows/ci.yml/badge.svg)](https://github.com/hapole0n/ddds/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/demo-Python_3.11+-000080)
@@ -24,12 +26,36 @@ Na pokazach DDDS pracował na jednym laptopie, do którego było podłączonych 
 
 - **Rozpoznanie drona po dźwięku.** Sieć neuronowa odróżnia drona od wiatru, samochodu i agregatu prądotwórczego.
 - **Kierunek do drona,** wyznaczony z różnic czasu, w jakim dźwięk dociera do poszczególnych mikrofonów.
-- **Radar na ekranie.** Na filmie u góry telefon odtwarza dźwięk drona, a radar zmienia kolor z niebieskiego na purpurowy.
+- **Radar na ekranie.** Na filmie z radarem u góry telefon odtwarza dźwięk drona, a radar zmienia kolor z niebieskiego na purpurowy.
 - **Mapa na ekranie.** W Krakowie pokazaliśmy ją z symulowanymi węzłami i dronami, a nie z prawdziwymi.
 
 ![Kraków: spektrogram dźwięku na żywo i mapa DDDS z symulacją](docs/assets/krakow.webp)
 
 <sub>Kraków, marzec 2026. Po lewej spektrogram na żywo: ostatnie pięć sekund dźwięku, z prawej strony jego głośność. Po prawej mapa, na której działa **symulacja** węzłów i dronów. Napisy na tym ekranie są rozmyte.</sub>
+
+## Planowane stanowisko nasłuchowe
+
+![Film z modelem 3D: stanowisko nasłuchowe na zamglonym polu, kamera je okrąża, a obok przelatuje dron. To plan, stanowisko jeszcze nie powstało](docs/assets/post.webp)
+
+**Model 3D: stanowisko jest w planach i jeszcze nie powstało.** Film w pełnym rozmiarze jest w [wydaniu](https://github.com/hapole0n/ddds/releases/tag/v1.0.0).
+
+Tak mogłoby wyglądać jedno stanowisko. Do czego mają służyć jego części:
+
+- **Cztery mikrofony na ramionach** słyszą dźwięk w nieco różnych chwilach i z tych różnic oblicza się kierunek. Piankowe osłony chronią je przed wiatrem.
+- **Czujnik wiatru** na szczycie mówi, ile szumu może pochodzić od wiatru. **Czujnik pogody** z boku mierzy temperaturę, bo zależy od niej prędkość dźwięku.
+- **Antena LoRa** służy do wymiany komunikatów radiowych z innymi stanowiskami, bez internetu.
+- **Panel słoneczny** ładuje **akumulator LiFePO4** w skrzynce, w której jest też płytka z elektroniką.
+- **Statyw** ma nogi o regulowanej długości, więc można go ustawić na nierównym terenie, a rura nad nim pozwala zmienić wysokość mikrofonów.
+
+![Dwa zbliżenia modelu 3D: mikrofony z czujnikiem wiatru oraz skrzynka z panelem słonecznym i czujnikiem pogody. To plan, stanowisko jeszcze nie powstało](docs/assets/post-close.webp)
+
+Model 3D: stanowisko jest w planach i jeszcze nie powstało.
+
+[![Model 3D rozłożony na części, z nazwami 27 elementów po angielsku. To plan, stanowisko jeszcze nie powstało](docs/assets/post-exploded.webp)](docs/model/model-exploded.webp)
+
+Model 3D: stanowisko jest w planach i jeszcze nie powstało. Kliknięcie otwiera pełny rozmiar.
+
+<sub>Projekt 3D stanowiska na EDTH w Warszawie: Kateryna Zinchuk. Ten model: Blender, grudzień 2026, na podstawie rysunku technicznego, który wykonał Ihor Paukov (15.04.2026).</sub>
 
 ## Co jest dopiero w planach
 
@@ -145,7 +171,7 @@ Notatnik [`hears_a_drone.ipynb`](demo/notebooks/hears_a_drone.ipynb) pokazuje ka
 | Folder | Co w nim jest |
 |---|---|
 | [`demo/`](demo) | pakiet do nauki `dronehear`, testy, notatnik, `results.json` |
-| [`docs/`](docs) | [wykrywanie](docs/detection.md), [kierunek](docs/direction.md), [detektor ruchu](docs/motion-detector.md), [kalendarium](docs/timeline.md), zdjęcia |
+| [`docs/`](docs) | [wykrywanie](docs/detection.md), [kierunek](docs/direction.md), [detektor ruchu](docs/motion-detector.md), [kalendarium](docs/timeline.md), zdjęcia, obrazy modelu 3D |
 | [`tools/`](tools) | skrypty, które rysują obrazy na tej stronie |
 
 Pełne filmy są w [wydaniu](https://github.com/hapole0n/ddds/releases/tag/v1.0.0).
@@ -176,4 +202,4 @@ Zdjęcia w `docs/diary/` trafiły do gita w grudniu 2026 roku, każdy commit ma 
 
 ## Licencja
 
-Teksty, rysunki, zdjęcia i filmy: wszelkie prawa zastrzeżone, zobacz [LICENSE](LICENSE). Program w `demo/` i skrypty w `tools/`: MIT. Zdjęcia European Defense Tech Hub i Ultrahack należą do ich autorów i nie obejmuje ich żadna licencja z tej strony.
+Teksty, rysunki, zdjęcia, filmy i obrazy modelu 3D: wszelkie prawa zastrzeżone, zobacz [LICENSE](LICENSE). Program w `demo/` i skrypty w `tools/`: MIT. Zdjęcia European Defense Tech Hub i Ultrahack należą do ich autorów i nie obejmuje ich żadna licencja z tej strony.
