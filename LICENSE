@@ -1,0 +1,20 @@
+Copyright (c) 2026 Oleh Kropyva. All rights reserved.
+
+This licence covers everything in this repository except the folders named
+below: the texts, the drawings, the photos and the films. You may read them,
+link to them and quote them with the name of the author. You may not copy,
+change or publish them otherwise without written permission
+(mail@kropyva.com).
+
+Exceptions:
+
+- demo/ and the scripts in tools/ (without tools/style/fonts/) are under the
+  MIT licence, see demo/LICENSE.
+- tools/style/fonts/: Liberation Sans, Liberation Mono and VT323 are under the
+  SIL Open Font License 1.1.
+- tools/data/outlines.json comes from Natural Earth and is in the public
+  domain.
+- Photos made by others belong to their authors: European Defense Tech Hub
+  (docs/photos/rzeszow-stage.webp, docs/photos/rzeszow-pitch.webp) and
+  Ultrahack (docs/photos/tampere-award.webp), also where they appear inside
+  docs/assets/stages.webp.
