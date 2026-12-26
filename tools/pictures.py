@@ -439,8 +439,8 @@ def detection_chart():
     a.axvline(0.01, color="#808080", ls=":", lw=1)
     a.set(xscale="log", xlim=(1e-3, 1), ylim=(0, 1.02), xlabel="false alarms, part of windows", ylabel="drones found", title="ROC, drone at -20 to 15 dB")
     b.set(ylim=(0, 1.02), xlabel="drone against background, dB", title="Found at 1% false alarms")
-    a.legend(fontsize=8.5, loc="lower right")
-    b.legend(fontsize=8.5, loc="lower right")
+    a.legend(fontsize=8.5, loc="upper left", bbox_to_anchor=(0.02, 0.6))
+    b.legend(fontsize=8.5, loc="center right")
     okno(fig, ASSETS / "detection.png", "detection.png", "chart", [f"{r['windows']} synthetic windows of one second", "not used in training"])
 
 
@@ -454,7 +454,7 @@ def place_chart():
     a.set(yscale="log", xlabel="distance to the drone, m", ylabel="median error, m", title="Position: the size decides")
     b.set(yscale="log", xlabel="distance to the drone, m", ylabel="median error, degrees", title="Direction: small is enough")
     a.legend(fontsize=8.5)
-    okno(fig, ASSETS / "place.png", "place.png", "chart", ["four microphones, a drone that hangs still, placed with 1 cm error", "synthetic sound"])
+    okno(fig, ASSETS / "place.png", "place.png", "chart", ["four microphones known to 1 cm, a drone that hangs still", "synthetic sound"])
 
 
 def distance_chart():
@@ -462,7 +462,7 @@ def distance_chart():
     fig, ax = plt.subplots(figsize=(7.6, 3.2))
     ax.plot(r["r_m"], r["found"], "o-")
     for x, y, s in zip(r["r_m"], r["found"], r["snr_db"], strict=True):
-        ax.annotate(f"{s:.0f} dB", (x, y), textcoords="offset points", xytext=(6, 6), fontsize=8.5)
+        ax.annotate(f"{s:.0f} dB", (x, y), textcoords="offset points", xytext=(0 if x > 15 else -12, 8), fontsize=8.5)
     ax.set(ylim=(0, 1.12), xlabel="distance, m", ylabel="windows with the drone found", title="One second windows at 1% false alarms")
     okno(fig, ASSETS / "distance.png", "distance.png", "chart", ["assumed: drone 75 dB at 1 m, background 45 dB", "says nothing about DDDS"])
 
