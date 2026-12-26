@@ -1,6 +1,6 @@
 **English** | [Polski](README.pl.md)
 
-![DDDS: the radar screen in Rzeszow turns magenta when a phone plays a drone, next to it the live spectrogram of the teaching demo](docs/assets/banner.webp)
+![DDDS: the radar screen in Rzeszow turns magenta when a phone plays a drone, next to it a simulated spectrogram from the teaching demo, which is not DDDS](docs/assets/banner.webp)
 
 [![CI](https://github.com/hapole0n/ddds/actions/workflows/ci.yml/badge.svg)](https://github.com/hapole0n/ddds/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/demo-Python_3.11+-000080)
@@ -8,13 +8,15 @@
 
 # DDDS, Distributed Drone Detection System
 
-DDDS finds small, low flying drones, first of all by their sound. It listens with 4 to 8 microphones, says whether it hears a drone, and shows the direction on a radar. In 2026 it took 2nd place of 16 at Detect and Defend in Rzeszów and, together with the team AeroRozum, 2nd place of 18 in the counter-UAS challenge in Tampere.
+DDDS finds small, low flying drones, first of all by their sound. It listens with 4 to 8 microphones, says whether it hears a drone, and shows the direction on a radar. In 2026 it took 2nd place of 16 at Detect and Defend in Rzeszów and, together with the team AeroRozum, 2nd place in the counter-UAS challenge in Tampere.
 
 **The code is not public: this is my own development and I keep it for the product.** This page shows what the system does. The folder [`demo/`](demo) has a separate, small teaching program about the same physics, written for this page.
 
+I am looking for people for the team (sound and neural networks, hardware, C or C++ and firmware) and for investors: [Join or invest](#join-or-invest), mail@kropyva.com.
+
 ![Second place in Rzeszow and the award in Tampere](docs/assets/stages.webp)
 
-<sub>Photos: European Defense Tech Hub (Rzeszów), Ultrahack (Tampere).</sub>
+<sub>Left: the team of the weekend on the stage in Rzeszów. Right: the award in Tampere. Photos: European Defense Tech Hub (Rzeszów), Ultrahack (Tampere).</sub>
 
 ## What worked live
 
@@ -22,7 +24,8 @@ At the demonstrations DDDS ran on one laptop with 4 to 8 external microphones co
 
 - **Recognising a drone by its sound.** A neural network on the sound tells a drone from the wind, a car and a generator.
 - **The direction to the drone,** from the differences between the times at which the sound reaches the microphones.
-- **The radar and the map on the screen.** In the film at the top a phone plays a drone, and the radar turns from blue to magenta.
+- **The radar on the screen.** In the film at the top a phone plays a drone, and the radar turns from blue to magenta.
+- **The map on the screen.** In Kraków it was shown with simulated nodes and drones, not with real ones.
 
 ![Krakow: the live spectrogram of the sound, and the map of DDDS with a simulation](docs/assets/krakow.webp)
 
@@ -51,7 +54,7 @@ The next film is a drawing of the plan. The area, the range of 1.5 km and all nu
 |---|---|---|---|
 | 6-8 March | Detect and Defend, Rzeszów | sound, direction, radar | **2nd of 16** |
 | 26-28 March | EUDIS Defence Hackathon, Kraków | live spectrogram, map with a simulation | no prize |
-| 9-11 June | Drone Innovation Hackathon 2, Tampere | joint system with AeroRozum: sound and cameras | **2nd of 18** |
+| 9-11 June | Drone Innovation Hackathon 2, Tampere | joint system with AeroRozum: sound and cameras | **2nd place in the counter-UAS challenge** |
 | 19-21 June | European Defense Tech Hackathon, Warsaw | with AeroRozum, 3D design by Kateryna Zinchuk | took part |
 
 In Tampere the joint system found the drones in all runs of levels 1 and 2 and in 3 of 4 runs of level 3. The camera detectors were the work of AeroRozum. In the film below their motion detector follows a small drone in Nokia Arena, and the window on the right enlarges it.
@@ -63,6 +66,8 @@ In Tampere the joint system found the drones in all runs of levels 1 and 2 and i
 In June 2026 the detectors were also tried on a range near Warsaw with controlled explosions.
 
 ![Range test near Warsaw with a colour and a thermal camera, and a photo from the hackathon](docs/assets/range_test.webp)
+
+<sub>Range film: left the thermal camera, right the colour camera, smoke of a controlled explosion. There is no drone in the picture.</sub>
 
 More photos, day by day: [docs/timeline.md](docs/timeline.md). A page about the motion detector: [docs/motion-detector.md](docs/motion-detector.md).
 
@@ -78,16 +83,18 @@ More photos, day by day: [docs/timeline.md](docs/timeline.md). A page about the 
 
 | | Small network | Comb score alone |
 |---|---|---|
-| area under the ROC curve | **0.944** | 0.784 |
-| drones found at 1 % false alarms | **73 %** | 5 % |
+| area under the ROC curve | **0.944** (0.935 to 0.951) | 0.784 (0.767 to 0.801) |
+| drones found at 1 % false alarms | **73 %** (71 to 76) | 5 % (3 to 7) |
 | the same, drone louder than -5 dB | 97 to 100 % | 0 to 23 % |
 
 ![ROC curves and detection against the noise](docs/assets/detection.png)
 
-- In 21 minutes of wind, traffic and generators 6 single windows were wrong, and the alarm (three windows of five) stayed off.
-- Direction from two microphones 0.5 m apart: median error 1.2 to 1.6 degrees up to 60 degrees to the side, at 0 dB. At 75 degrees it is 4.4.
-- Position from four microphones in a 20 m square, drone hanging still 60 m away: median error 0.6 m. A 1 m square gives 49 m, but its direction is good to 0.4 degrees.
-- **It takes a garden trimmer for a drone in 99.5 % of windows.** The trimmer was not in the training, and it has the same kind of comb.
+In brackets: 95 % intervals from drawing the test windows again 1000 times, for one trained network. The threshold for 1 % false alarms (0.715) was chosen on the same test windows. It is saved with the model, and `dronehear` uses it.
+
+- Alarms without a drone: 21 different sounds of one minute (wind, traffic, generators) gave 6 single windows over the threshold, and the alarm (three windows of five) stayed off.
+- Direction from two microphones 0.5 m apart: median error 1.2 to 1.6 degrees up to 60 degrees to the side, at 0 dB. At 75 degrees it is 4.4. 40 trials for every angle.
+- Position from four microphones in a 20 m square, drone hanging still 60 m away: median error 0.6 m. A 1 m square gives 49 m, but its direction is good to 0.4 degrees. 30 trials for every distance, in white noise.
+- **It takes a garden trimmer for a drone in 199 of 200 windows.** The trimmer was not in the training, and it has the same kind of comb.
 
 All numbers are in [`demo/results.json`](demo/results.json). `dronehear evaluate` makes them again in 4 to 8 minutes.
 
@@ -95,15 +102,23 @@ All numbers are in [`demo/results.json`](demo/results.json). `dronehear evaluate
 
 ![Error of position and direction for squares of three sizes](docs/assets/place.png)
 
-The size of the square decides how well four microphones measure the distance, so one wide square looks like the best idea. It works only while the drone hangs still. A flying drone comes closer to one microphone and goes away from another. The delay between them changes while it is being measured, and the correlation falls apart. In six simulated flights a 20 m square had a median error of 91 m.
+The size of the square decides how well four microphones measure the distance, so one wide square looks like the best idea. In the simulation it works only while the drone hangs still. A flying drone comes closer to one microphone and goes away from another. The delay between them changes while it is being measured, and the correlation falls apart.
 
-Three small squares of 1 m, each finding only a direction, had 3.1 m in the same flights. Every small group hears almost the same sound in all its microphones, and the crossing of the directions gives the place. More: [docs/direction.md](docs/direction.md), [docs/detection.md](docs/detection.md).
+| Median error, 6 flights of 300 m in wind, traffic and generators | Microphones | All | Single flights |
+|---|---|---|---|
+| one 20 m square, flying drone | 4 | **91 m** | 82 to 102 m |
+| the same square, places and backgrounds, drone hanging still | 4 | **0.6 m** | 0.3 to 0.9 m |
+| three 1 m squares, flying drone, directions crossed | 12 | **3.1 m** | 2.4 to 4.0 m |
+
+The second line is the control: the place and the noise are the same, only the motion is gone. The third line also has three times as many microphones, so it does not show how much of the gain comes from the number and how much from the arrangement.
+
+Every small group of microphones hears almost the same sound in all its microphones, and the crossing of the directions gives the place. More: [docs/direction.md](docs/direction.md), [docs/detection.md](docs/detection.md).
 
 ### What went wrong and what I changed
 
 | Mistake in the demo | How it showed | Change |
 |---|---|---|
-| The windows of sound were cut without fading. Cut edges of strong low wind noise fall at the same moment in every channel. | The position was the middle of the microphones, always | A smooth fade before the correlation, and a test with wind |
+| The windows of sound were cut without fading. Cut edges of strong low wind noise fall at the same moment in every channel. | With strong wind the direction was wrong by 11 degrees, with the fade by 0.0 (seed 5 of the test) | A smooth fade before the correlation, and a test with wind |
 | The moving source used the distance at the moment of hearing instead of the moment of sending. | A test expected 1096 Hz from the Doppler effect and got 1087 | The sending time is calculated back from the arrival time |
 | One 20 m square for a flying drone. | Median error 91 m | Three small squares and crossed directions |
 | The running median was taken at every eighth frequency to save time. | Up to 23 dB of error in single bins | The exact median, made faster with `np.partition` |
@@ -116,7 +131,7 @@ git clone https://github.com/hapole0n/ddds
 cd ddds/demo
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-pytest                                               # 45 tests
+pytest                                               # 47 tests
 dronehear demo                                       # a flight past three listening places
 dronehear synth drone.wav --kind car --snr 5         # a car and a drone in a wav file
 dronehear listen drone.wav                           # or your own wav file
@@ -133,7 +148,7 @@ The notebook [`hears_a_drone.ipynb`](demo/notebooks/hears_a_drone.ipynb) goes th
 | [`docs/`](docs) | [detection](docs/detection.md), [direction](docs/direction.md), [motion detector](docs/motion-detector.md), [timeline](docs/timeline.md), photos |
 | [`tools/`](tools) | scripts that draw the pictures on this page |
 
-Films in full length are in the [release](https://github.com/hapole0n/ddds/releases/latest).
+Films in full length are in the [release](https://github.com/hapole0n/ddds/releases/tag/v1.0.0).
 
 ## Limitations
 

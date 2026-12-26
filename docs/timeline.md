@@ -8,6 +8,8 @@ The photos in `docs/diary/` carry the date and the time from the file. For films
 
 Oleh Kropyva, Denys Kril, Karol Skroban. The first version: microphones on a laptop and a radar on the screen. A phone plays a recording of a drone, the screen turns from blue to magenta. **2nd place of 16 teams.**
 
+![The radar on the laptop in Rzeszow, before the drone is heard](photos/rzeszow-radar.webp)
+
 | 7 March, 02:52: the sports hall is almost empty | On the stage with a microphone |
 |---|---|
 | ![The hall at night](diary/2026-03-07_02-52_rzeszow-night.webp) | ![Pitch in Rzeszow](photos/rzeszow-pitch.webp) |
@@ -26,7 +28,7 @@ Oleh Kropyva, Denys Kril, Ihor Paukov, Aleks Nowacki. A live spectrogram and a m
 
 ## 9-11 June, Tampere: Drone Innovation Hackathon 2
 
-DDDS (Oleh Kropyva, Dmytro Verheles, Illia Lipsha) joined AeroRozum (Yehor Tereshchenko, Vladyslav Stadnichuk). I was the captain of DDDS. In the tests of the challenge the joint system found the drones in all runs of levels 1 and 2 and in 3 of 4 runs of level 3. **2nd place of 18 teams in the counter-UAS challenge.**
+DDDS (Oleh Kropyva, Dmytro Verheles, Illia Lipsha) joined AeroRozum (Yehor Tereshchenko, Vladyslav Stadnichuk). I was the captain of DDDS. In the tests of the challenge the joint system found the drones in all runs of levels 1 and 2 and in 3 of 4 runs of level 3. **2nd place in the counter-UAS challenge.**
 
 | 9 June, 17:39: team 16 is DDDS | 9 June, 18:34: the test field |
 |---|---|

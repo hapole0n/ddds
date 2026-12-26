@@ -1,6 +1,6 @@
 [English](README.md) | **Polski**
 
-![DDDS: ekran radaru w Rzeszowie robi się purpurowy, gdy telefon odtwarza dźwięk drona, obok spektrogram na żywo z programu do nauki](docs/assets/banner.webp)
+![DDDS: ekran radaru w Rzeszowie robi się purpurowy, gdy telefon odtwarza dźwięk drona, obok symulowany spektrogram z programu do nauki, który nie jest częścią DDDS](docs/assets/banner.webp)
 
 [![CI](https://github.com/hapole0n/ddds/actions/workflows/ci.yml/badge.svg)](https://github.com/hapole0n/ddds/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/demo-Python_3.11+-000080)
@@ -8,13 +8,15 @@
 
 # DDDS, Distributed Drone Detection System
 
-DDDS wykrywa małe, nisko lecące drony, przede wszystkim po dźwięku. Słucha przez 4 do 8 mikrofonów, mówi, czy słyszy drona, i pokazuje na radarze kierunek, z którego dobiega dźwięk. W 2026 roku zajął 2. miejsce z 16 na Detect and Defend w Rzeszowie, a razem z zespołem AeroRozum 2. miejsce z 18 w zadaniu Counter UAS w Tampere.
+DDDS wykrywa małe, nisko lecące drony, przede wszystkim po dźwięku. Słucha przez 4 do 8 mikrofonów, mówi, czy słyszy drona, i pokazuje na radarze kierunek, z którego dobiega dźwięk. W 2026 roku zajął 2. miejsce z 16 na Detect and Defend w Rzeszowie, a razem z zespołem AeroRozum 2. miejsce w zadaniu Counter UAS w Tampere.
 
 **Kod nie jest publiczny: to moja własna praca i zachowuję ją na potrzeby produktu.** Ta strona pokazuje, co system robi. W folderze [`demo/`](demo) jest osobny, mały program do nauki o tej samej fizyce, napisany na potrzeby tej strony.
 
+Szukam osób do zespołu (dźwięk i sieci neuronowe, sprzęt, C lub C++ i oprogramowanie wbudowane) oraz inwestorów: [Dołącz albo zainwestuj](#dołącz-albo-zainwestuj), mail@kropyva.com.
+
 ![Drugie miejsce w Rzeszowie i nagroda w Tampere](docs/assets/stages.webp)
 
-<sub>Zdjęcia: European Defense Tech Hub (Rzeszów), Ultrahack (Tampere).</sub>
+<sub>Po lewej zespół z tamtego weekendu na scenie w Rzeszowie, po prawej wręczenie nagrody w Tampere. Zdjęcia: European Defense Tech Hub (Rzeszów), Ultrahack (Tampere).</sub>
 
 ## Co działało na żywo
 
@@ -22,7 +24,8 @@ Na pokazach DDDS pracował na jednym laptopie, do którego było podłączonych 
 
 - **Rozpoznanie drona po dźwięku.** Sieć neuronowa odróżnia drona od wiatru, samochodu i agregatu prądotwórczego.
 - **Kierunek do drona,** wyznaczony z różnic czasu, w jakim dźwięk dociera do poszczególnych mikrofonów.
-- **Radar i mapa na ekranie.** Na filmie u góry telefon odtwarza dźwięk drona, a radar zmienia kolor z niebieskiego na purpurowy.
+- **Radar na ekranie.** Na filmie u góry telefon odtwarza dźwięk drona, a radar zmienia kolor z niebieskiego na purpurowy.
+- **Mapa na ekranie.** W Krakowie pokazaliśmy ją z symulowanymi węzłami i dronami, a nie z prawdziwymi.
 
 ![Kraków: spektrogram dźwięku na żywo i mapa DDDS z symulacją](docs/assets/krakow.webp)
 
@@ -51,7 +54,7 @@ Następny film to rysunek planu. Teren, zasięg 1,5 km i wszystkie liczby na nim
 |---|---|---|---|
 | 6-8 marca | Detect and Defend, Rzeszów | dźwięk, kierunek, radar | **2. miejsce z 16** |
 | 26-28 marca | EUDIS Defence Hackathon, Kraków | spektrogram na żywo, mapa z symulacją | bez nagrody |
-| 9-11 czerwca | Drone Innovation Hackathon 2, Tampere | wspólny system z AeroRozum: dźwięk i kamery | **2. miejsce z 18** |
+| 9-11 czerwca | Drone Innovation Hackathon 2, Tampere | wspólny system z AeroRozum: dźwięk i kamery | **2. miejsce w zadaniu Counter UAS** |
 | 19-21 czerwca | European Defense Tech Hackathon, Warszawa | z AeroRozum, projekt 3D: Kateryna Zinchuk | udział |
 
 W Tampere wspólny system wykrył drony we wszystkich próbach na poziomach 1 i 2 oraz w 3 z 4 prób na poziomie 3. Detektory z kamerami przygotował zespół AeroRozum. Na filmie poniżej ich detektor ruchu śledzi małego drona w Nokia Arena, a okno po prawej go powiększa.
@@ -63,6 +66,8 @@ W Tampere wspólny system wykrył drony we wszystkich próbach na poziomach 1 i 
 W czerwcu 2026 roku detektory były też sprawdzane na poligonie pod Warszawą, przy kontrolowanych wybuchach.
 
 ![Próba na poligonie pod Warszawą, kamera zwykła i termowizyjna, oraz zdjęcie z hackathonu](docs/assets/range_test.webp)
+
+<sub>Film z poligonu: po lewej kamera termowizyjna, po prawej zwykła, dym po kontrolowanym wybuchu. Drona na tym filmie nie ma.</sub>
 
 Więcej zdjęć, dzień po dniu (po angielsku): [docs/timeline.md](docs/timeline.md). Strona o detektorze ruchu: [docs/motion-detector.md](docs/motion-detector.md).
 
@@ -78,16 +83,18 @@ Test objął 3000 jednosekundowych okien, w połowie z nich był dron o głośno
 
 | | Mała sieć | Sam wynik grzebienia |
 |---|---|---|
-| pole pod krzywą ROC | **0,944** | 0,784 |
-| wykryte drony przy 1 % fałszywych alarmów | **73 %** | 5 % |
+| pole pod krzywą ROC | **0,944** (0,935 do 0,951) | 0,784 (0,767 do 0,801) |
+| wykryte drony przy 1 % fałszywych alarmów | **73 %** (71 do 76) | 5 % (3 do 7) |
 | to samo, gdy dron jest głośniejszy niż -5 dB | 97 do 100 % | 0 do 23 % |
 
 ![Krzywe ROC i wykrywanie w zależności od szumu](docs/assets/detection.png)
 
-- Przez 21 minut wiatru, ruchu ulicznego i agregatów pomyliło się 6 pojedynczych okien, a alarm (trzy okna z pięciu) ani razu się nie włączył.
-- Kierunek z dwóch mikrofonów oddalonych o 0,5 m: mediana błędu od 1,2 do 1,6 stopnia, gdy dron jest do 60 stopni w bok, przy 0 dB. Przy 75 stopniach błąd wynosi 4,4 stopnia.
-- Pozycja z czterech mikrofonów ustawionych w kwadrat o boku 20 m, dron wisi nieruchomo 60 m dalej: mediana błędu 0,6 m. Kwadrat o boku 1 m myli się o 49 m, ale kierunek podaje z błędem 0,4 stopnia.
-- **Kosę spalinową program bierze za drona w 99,5 % okien.** Nie było jej w uczeniu, a jej dźwięk ma taki sam grzebień.
+W nawiasach podaję przedziały 95 % z 1000 ponownych losowań okien testowych, dla jednej wyuczonej sieci. Próg dla 1 % fałszywych alarmów (0,715) został wybrany na tych samych oknach testowych. Jest zapisany razem z modelem i używa go `dronehear`.
+
+- Alarmy bez drona: w 21 różnych minutowych dźwiękach (wiatr, ruch uliczny, agregaty) próg przekroczyło 6 pojedynczych okien, a alarm (trzy okna z pięciu) ani razu się nie włączył.
+- Kierunek z dwóch mikrofonów oddalonych o 0,5 m: mediana błędu od 1,2 do 1,6 stopnia, gdy dron jest do 60 stopni w bok, przy 0 dB. Przy 75 stopniach błąd wynosi 4,4 stopnia. Dla każdego kąta było 40 prób.
+- Pozycja z czterech mikrofonów ustawionych w kwadrat o boku 20 m, dron wisi nieruchomo 60 m dalej: mediana błędu 0,6 m. Kwadrat o boku 1 m myli się o 49 m, ale kierunek podaje z błędem 0,4 stopnia. Dla każdej odległości było 30 prób, w szumie białym.
+- **Kosę spalinową program bierze za drona w 199 z 200 okien.** Nie było jej w uczeniu, a jej dźwięk ma taki sam grzebień.
 
 Wszystkie liczby są w pliku [`demo/results.json`](demo/results.json). `dronehear evaluate` liczy je od nowa w 4 do 8 minut.
 
@@ -95,15 +102,23 @@ Wszystkie liczby są w pliku [`demo/results.json`](demo/results.json). `dronehea
 
 ![Błąd pozycji i kierunku dla kwadratów w trzech rozmiarach](docs/assets/place.png)
 
-Od rozmiaru kwadratu zależy, jak dobrze cztery mikrofony mierzą odległość, dlatego jeden szeroki kwadrat wydaje się najlepszy. Sprawdza się jednak tylko wtedy, gdy dron wisi w miejscu. Lecący dron zbliża się do jednego mikrofonu, a oddala od drugiego, więc opóźnienie zmienia się w trakcie pomiaru i korelacja się rozpada. W sześciu symulowanych lotach mediana błędu kwadratu o boku 20 m wyniosła 91 m.
+Od rozmiaru kwadratu zależy, jak dobrze cztery mikrofony mierzą odległość, dlatego jeden szeroki kwadrat wydaje się najlepszy. W symulacji sprawdza się jednak tylko wtedy, gdy dron wisi w miejscu. Lecący dron zbliża się do jednego mikrofonu, a oddala od drugiego, więc opóźnienie zmienia się w trakcie pomiaru i korelacja się rozpada.
 
-Trzy małe kwadraty o boku 1 m, z których każdy podaje tylko kierunek, miały w tych samych lotach 3,1 m. W małej grupie wszystkie mikrofony słyszą prawie to samo, a miejsce wynika z przecięcia kierunków. Więcej (po angielsku): [docs/direction.md](docs/direction.md), [docs/detection.md](docs/detection.md).
+| Mediana błędu, 6 lotów po 300 m przy wietrze, ruchu ulicznym i agregatach | Mikrofony | Razem | Pojedyncze loty |
+|---|---|---|---|
+| jeden kwadrat 20 m, dron leci | 4 | **91 m** | 82 do 102 m |
+| ten sam kwadrat, te same miejsca i tło, dron wisi | 4 | **0,6 m** | 0,3 do 0,9 m |
+| trzy kwadraty 1 m, dron leci, kierunki się przecinają | 12 | **3,1 m** | 2,4 do 4,0 m |
+
+Drugi wiersz to pomiar kontrolny: miejsce i szum są takie same, brakuje tylko ruchu. W trzecim wierszu jest też trzy razy więcej mikrofonów, więc nie wiadomo, ile daje ich liczba, a ile ustawienie.
+
+W małej grupie wszystkie mikrofony słyszą prawie to samo, a miejsce wynika z przecięcia kierunków. Więcej (po angielsku): [docs/direction.md](docs/direction.md), [docs/detection.md](docs/detection.md).
 
 ### Co poszło nie tak i co zmieniłem
 
 | Błąd w demo | Jak się objawił | Zmiana |
 |---|---|---|
-| Okna dźwięku były ucinane bez wyciszenia. Ucięte brzegi silnego, niskiego szumu wiatru wypadają w każdym kanale w tej samej chwili. | Pozycja zawsze wypadała na środku mikrofonów | Łagodne wyciszenie brzegów przed korelacją i test z wiatrem |
+| Okna dźwięku były ucinane bez wyciszenia. Ucięte brzegi silnego, niskiego szumu wiatru wypadają w każdym kanale w tej samej chwili. | Przy silnym wietrze kierunek był błędny o 11 stopni, a z wyciszeniem o 0,0 (ziarno 5 w teście) | Łagodne wyciszenie brzegów przed korelacją i test z wiatrem |
 | Dla lecącego źródła program brał odległość z chwili słyszenia zamiast z chwili wysłania dźwięku. | Test oczekiwał 1096 Hz z efektu Dopplera, a wyszło 1087 | Chwila wysłania jest obliczana z czasu dotarcia |
 | Jeden kwadrat o boku 20 m dla lecącego drona. | Mediana błędu 91 m | Trzy małe kwadraty i przecięcie kierunków |
 | Mediana krocząca była liczona dla oszczędności tylko co ósmą częstotliwość. | Do 23 dB błędu w pojedynczych punktach | Dokładna mediana, przyspieszona przez `np.partition` |
@@ -116,7 +131,7 @@ git clone https://github.com/hapole0n/ddds
 cd ddds/demo
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-pytest                                               # 45 testów
+pytest                                               # 47 testów
 dronehear demo                                       # przelot obok trzech miejsc nasłuchu
 dronehear synth drone.wav --kind car --snr 5         # samochód i dron w pliku wav
 dronehear listen drone.wav                           # albo własny plik wav
@@ -133,7 +148,7 @@ Notatnik [`hears_a_drone.ipynb`](demo/notebooks/hears_a_drone.ipynb) pokazuje ka
 | [`docs/`](docs) | [wykrywanie](docs/detection.md), [kierunek](docs/direction.md), [detektor ruchu](docs/motion-detector.md), [kalendarium](docs/timeline.md), zdjęcia |
 | [`tools/`](tools) | skrypty, które rysują obrazy na tej stronie |
 
-Pełne filmy są w [wydaniu](https://github.com/hapole0n/ddds/releases/latest).
+Pełne filmy są w [wydaniu](https://github.com/hapole0n/ddds/releases/tag/v1.0.0).
 
 ## Ograniczenia
 
