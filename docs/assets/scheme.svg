@@ -51,8 +51,8 @@
 <text x="707.0" y="281" font-size="16" text-anchor="middle" fill="#000">to the drone</text>
 <rect x="600" y="149" width="214" height="58" fill="#ffffff" stroke="#000080" stroke-width="2" />
 <rect x="600" y="149" width="214" height="58" fill="#f2b233" class="lit" style="animation-delay:2.4s"/>
-<text x="707.0" y="174" font-size="16" text-anchor="middle" fill="#000">radar and map</text>
-<text x="707.0" y="194" font-size="16" text-anchor="middle" fill="#000">on the screen</text>
+<text x="707.0" y="174" font-size="16" text-anchor="middle" fill="#000">radar on the screen,</text>
+<text x="707.0" y="194" font-size="16" text-anchor="middle" fill="#000">map with a simulation</text>
 <path d="M362,166 L386,166 L386,91 L410,91" fill="none" stroke="#000080" stroke-width="2.5" class="flow" marker-end="url(#b)"/>
 <path d="M362,190 L386,190 L386,265 L410,265" fill="none" stroke="#000080" stroke-width="2.5" class="flow" marker-end="url(#b)"/>
 <path d="M562,91 L598,91" fill="none" stroke="#000080" stroke-width="2.5" class="flow" marker-end="url(#b)"/>
@@ -72,7 +72,7 @@
 <path d="M763,365 h8" stroke="#000" stroke-width="2"/>
 <rect x="40" y="400" width="200" height="58" fill="#efefef" stroke="#606060" stroke-width="2" stroke-dasharray="7 5"/>
 <text x="140.0" y="425" font-size="16" text-anchor="middle" fill="#000">cheap nodes,</text>
-<text x="140.0" y="445" font-size="16" text-anchor="middle" fill="#000">each counts by itself</text>
+<text x="140.0" y="445" font-size="16" text-anchor="middle" fill="#000">each calculates by itself</text>
 <rect x="40" y="520" width="200" height="58" fill="#efefef" stroke="#606060" stroke-width="2" stroke-dasharray="7 5"/>
 <text x="140.0" y="545" font-size="16" text-anchor="middle" fill="#000">radio scanner</text>
 <text x="140.0" y="565" font-size="16" text-anchor="middle" fill="#000">next to the sound</text>

@@ -76,8 +76,9 @@ class Sound:
     def __init__(self, seed: int = 3, seconds: float = 40.0, kind: str = "wind"):
         way = {"start": (-330.0, 25.0), "end": (170.0, 72.0)}
         self.f = flight(np.random.default_rng(seed), nodes(PLACES), seconds=seconds, kind=kind, **way)
-        self.cut = results()["classification"]["network"]["threshold_1pct"]
-        self.rows = follow(self.f, net(), threshold=self.cut)
+        model = net()
+        self.cut = model.threshold
+        self.rows = follow(self.f, model)
         self.seconds = seconds
         self.water = []
         for k in range(len(PLACES)):
@@ -117,13 +118,13 @@ def banner():
     film = loop(klip(FILMS / "radar_rzeszow.mp4", 0, 5.4, fps, pw, ph, ostrosc=0.25, wolniej=1.5), n)
     snd = Sound()
     base = Ostry(840, 280)
-    facts = [("radar", "2nd of 16, Rzeszów, March 2026"), ("camera", "2nd of 18, Tampere, June 2026"), ("wave", "teaching demo: demo/")]
+    facts = [("radar", "2nd of 16, Rzeszów, March 2026"), ("camera", "2nd place, Tampere, June 2026"), ("wave", "teaching demo: demo/")]
     intro(base, 10, 10, 292, 236, "ddds", "radar", "DDDS", ["Finds small drones by the", "sound of their propellers."], facts, ["Distributed Drone Detection System"])
     out = []
     for i in range(n):
         s = base.copy()
         s.player(294, 16, 268, 226, "radar_rzeszow.avi", "radar", film[i], i / (n - 1), clock(i / fps), active=False)
-        c = s.window(566, 24, 268, 226, "demo: live spectrogram", "wave", status=["synthetic sound", "tones up to 2 kHz"])
+        c = s.window(566, 24, 268, 226, "teaching demo, not DDDS", "wave", status=["synthetic sound", "tones up to 2 kHz"])
         t = 5.0 + i * 0.3
         r = snd.now(t)
         pic = Box(c.x + 1, c.y + 1, c.w - 2, c.h - 28)
@@ -131,7 +132,7 @@ def banner():
         p = float(r["p"].max()) if r else 0.0
         s.progress(Box(c.x + 1, c.b - 24, c.w - 82, 21), p, RED if r and r["alarm"] else NAVY)
         lamp(s, Box(c.r - 78, c.b - 24, 76, 21), bool(r and r["alarm"]))
-        s.taskbar([("radar", "ddds"), ("radar", "radar_rzeszow.avi"), ("wave", "demo")], "08.03.2026", active=2)
+        s.taskbar([("radar", "ddds"), ("radar", "radar_rzeszow.avi"), ("wave", "teaching demo")], "2026", active=2)
         out.append(s.gotowa())
     print("banner", zapisz(out, ASSETS / "banner.webp", 1000 // fps, 80) / 1e6)
 
@@ -207,7 +208,7 @@ def photo_window(s, x, y, w, h, title, icon, path, cx=0.5, cy=0.5, zoom=1.0, sta
 def events_photos():
     s = Ostry(840, 352)
     photo_window(s, 8, 8, 410, 306, "rzeszow.jpg", "photos", PHOTOS / "rzeszow-stage.webp", 0.5, 0.35, status=["Rzeszów, 8 March 2026: 2nd of 16"], active=False)
-    photo_window(s, 424, 8, 408, 306, "tampere.jpg", "cup", PHOTOS / "tampere-award.webp", 0.5, 0.42, status=["Tampere, 11 June 2026: 2nd of 18, with AeroRozum"])
+    photo_window(s, 424, 8, 408, 306, "tampere.jpg", "cup", PHOTOS / "tampere-award.webp", 0.5, 0.42, status=["Tampere, 11 June 2026: 2nd place, with AeroRozum"])
     s.taskbar([("photos", "rzeszow.jpg"), ("cup", "tampere.jpg")], "2026", active=1)
     Image.fromarray(s.gotowa()).save(ASSETS / "stages.webp", quality=88, method=6)
     s = Ostry(840, 352)
@@ -478,7 +479,7 @@ def events_map():
     for _, x, y, text, dx, dy, ha in (
         ("Rzeszów", 22.0, 50.04, "Rzeszów, 6-8 March\n2nd of 16", 14, -4, "left"),
         ("Kraków", 19.94, 50.06, "Kraków, 26-28 March\nno prize", -14, -4, "right"),
-        ("Tampere", 23.76, 61.5, "Tampere, 9-11 June\n2nd of 18, with AeroRozum", -14, -6, "right"),
+        ("Tampere", 23.76, 61.5, "Tampere, 9-11 June\n2nd place, with AeroRozum", -14, -6, "right"),
         ("Warsaw", 21.01, 52.23, "Warsaw, 19-21 June\ntook part, range test", 14, 0, "left"),
     ):
         ax.plot(x, y, "o", ms=9, mfc="#d02020", mec="#000000", mew=0.8, zorder=5)

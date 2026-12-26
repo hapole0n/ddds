@@ -51,8 +51,8 @@
 <text x="707.0" y="281" font-size="16" text-anchor="middle" fill="#000">do drona</text>
 <rect x="600" y="149" width="214" height="58" fill="#ffffff" stroke="#000080" stroke-width="2" />
 <rect x="600" y="149" width="214" height="58" fill="#f2b233" class="lit" style="animation-delay:2.4s"/>
-<text x="707.0" y="174" font-size="16" text-anchor="middle" fill="#000">radar i mapa</text>
-<text x="707.0" y="194" font-size="16" text-anchor="middle" fill="#000">na ekranie</text>
+<text x="707.0" y="174" font-size="16" text-anchor="middle" fill="#000">radar na ekranie,</text>
+<text x="707.0" y="194" font-size="16" text-anchor="middle" fill="#000">mapa z symulacją</text>
 <path d="M362,166 L386,166 L386,91 L410,91" fill="none" stroke="#000080" stroke-width="2.5" class="flow" marker-end="url(#b)"/>
 <path d="M362,190 L386,190 L386,265 L410,265" fill="none" stroke="#000080" stroke-width="2.5" class="flow" marker-end="url(#b)"/>
 <path d="M562,91 L598,91" fill="none" stroke="#000080" stroke-width="2.5" class="flow" marker-end="url(#b)"/>
