@@ -1,0 +1,7 @@
+# for tools/, the package in demo/ has its own settings
+line-length = 200
+target-version = "py311"
+extend-exclude = ["tools/style", "demo"]
+
+[lint]
+select = ["E", "F", "W", "I", "B"]
