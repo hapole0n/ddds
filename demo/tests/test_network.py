@@ -5,8 +5,8 @@ import pytest
 
 from dronehear import FS
 from dronehear.classifier import FEATURES, Net, dataset, features
-from dronehear.evaluate import at_false_alarms, roc
-from dronehear.scene import Alarm
+from dronehear.evaluate import at_false_alarms, intervals, roc
+from dronehear.scene import Alarm, listen
 from dronehear.synth import background, drone
 
 
@@ -54,7 +54,9 @@ def test_wrong_labels_teach_nothing():
 
 
 def test_save_and_load(net, tmp_path, rng):
+    net.threshold = 0.7
     net.save(tmp_path / "m.npz")
+    assert Net.load(tmp_path / "m.npz").threshold == 0.7
     X = np.array([features(drone(rng, FS))])
     assert np.allclose(Net.load(tmp_path / "m.npz").predict(X), net.predict(X), atol=1e-4)
 
@@ -65,6 +67,20 @@ def test_shipped_model_knows_silence_from_a_drone(rng):
     net = Net.load(files("dronehear") / "model.npz")
     p = net.predict(np.array([features(background(rng, FS, "car")), features(drone(rng, FS))]))[:, 3]
     assert p[0] < 0.5 < p[1]
+
+
+def test_program_uses_the_threshold_of_the_model(net, rng):
+    x = background(rng, 4 * FS, "wind") + drone(rng, 4 * FS)
+    net.threshold = 0.0
+    assert listen(x, net)[-1]["alarm"]
+    net.threshold = 1.0
+    assert not listen(x, net)[-1]["alarm"]
+
+
+def test_interval_holds_the_value(rng):
+    pos, neg = rng.normal(1, 1, 300), rng.normal(0, 1, 300)
+    lo, hi = intervals(pos, neg, 0.01, 200)["auc_95"]
+    assert lo < roc(pos, neg)[2] < hi
 
 
 def test_roc_of_known_scores():

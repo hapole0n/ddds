@@ -38,6 +38,7 @@ class Net:
 
     hidden: int = 24
     seed: int = 0
+    threshold: float = 0.5  # a window counts as a drone above this probability; set by the evaluation
     mean: np.ndarray = field(default_factory=lambda: np.zeros(0))
     std: np.ndarray = field(default_factory=lambda: np.ones(0))
     weights: list[np.ndarray] = field(default_factory=list)
@@ -97,12 +98,13 @@ class Net:
     def save(self, path) -> None:
         W1, b1, W2, b2 = (w.astype(np.float32) for w in self.weights)
         stats = {"mean": self.mean.astype(np.float32), "std": self.std.astype(np.float32)}
-        np.savez(path, W1=W1, b1=b1, W2=W2, b2=b2, **stats)
+        np.savez(path, W1=W1, b1=b1, W2=W2, b2=b2, threshold=np.float64(self.threshold), **stats)
 
     @classmethod
     def load(cls, path) -> Net:
         with np.load(path) as d:
             net = cls(hidden=d["W1"].shape[1], mean=d["mean"].astype(float), std=d["std"].astype(float))
+            net.threshold = float(d["threshold"])
             net.weights = [d[k].astype(float) for k in ("W1", "b1", "W2", "b2")]
         return net
 

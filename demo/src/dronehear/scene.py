@@ -37,6 +37,7 @@ class Flight:
     signals: np.ndarray  # one row per microphone
     path: np.ndarray  # position at every sample, m
     mics: np.ndarray
+    noise: np.ndarray  # the background alone, one row per microphone
 
 
 def flight(
@@ -55,12 +56,9 @@ def flight(
     path = np.linspace(start, end, n)
     source = 10 ** (level_db / 20) * drone(rng, n)
     real = mics + rng.normal(0, placement, mics.shape)
-    out = []
-    for m in real:
-        out.append(
-            received(source, np.linalg.norm(path - m, axis=1)) + 10 ** (noise_db / 20) * background(rng, n, kind)
-        )
-    return Flight(np.array(out), path, mics)
+    sound = np.array([received(source, np.linalg.norm(path - m, axis=1)) for m in real])
+    noise = 10 ** (noise_db / 20) * np.array([background(rng, n, kind) for _ in real])
+    return Flight(sound + noise, path, mics, noise)
 
 
 class Alarm:
@@ -83,9 +81,9 @@ def windows(x: np.ndarray):
     return range(0, x.shape[-1] - WINDOW + 1, STEP)
 
 
-def listen(x: np.ndarray, net: Net, threshold: float = 0.5) -> list[dict]:
+def listen(x: np.ndarray, net: Net) -> list[dict]:
     """One channel: probability of a drone, the likeliest class and the state of the alarm for every window."""
-    alarm, rows = Alarm(threshold), []
+    alarm, rows = Alarm(net.threshold), []
     for i in windows(x):
         p = net.predict(features(x[i : i + WINDOW]))[0]
         alarm(float(p[-1]))
@@ -98,7 +96,7 @@ def nodes(places: np.ndarray, side: float = 1.0) -> np.ndarray:
     return np.vstack([square(side) + p for p in np.asarray(places, float)])
 
 
-def follow(f: Flight, net: Net, side: float = 1.0, threshold: float = 0.5) -> list[dict]:
+def follow(f: Flight, net: Net, side: float = 1.0) -> list[dict]:
     """Every place decides and finds a direction by itself, then the directions are crossed.
 
     The direction comes from the middle quarter of a second only: the drone moves, and over a whole second the delay
@@ -107,7 +105,7 @@ def follow(f: Flight, net: Net, side: float = 1.0, threshold: float = 0.5) -> li
     groups = f.mics.reshape(-1, 4, 2)
     places = groups.mean(1)
     loc = Locator(square(side), 400.0)
-    alarm, rows = Alarm(threshold), []
+    alarm, rows = Alarm(net.threshold), []
     for i in windows(f.signals):
         mid, half = i + WINDOW // 2, FS // 8
         p = net.predict(np.array([features(f.signals[4 * k, i : i + WINDOW]) for k in range(len(places))]))[:, -1]

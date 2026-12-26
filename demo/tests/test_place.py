@@ -67,11 +67,11 @@ def test_position_from_sound(rng):
 
 def test_wind_does_not_pull_the_answer_to_zero():
     """The mistake described in the README: without the fade the cut edges of the window win."""
-    rng = np.random.default_rng(4)
+    rng = np.random.default_rng(5)
     loc = Locator(square(1), 400)
     q = np.array([-30.0, 20.0])
     x = propagate(drone(rng, FS), np.linalg.norm(loc.mics - q, axis=1), 30)
-    x = x + np.array([wind(rng, FS) for _ in range(4)]) * 0.3
+    x = x + np.array([wind(rng, FS) for _ in range(4)]) * 2
     assert angle_between(loc(x), q) < 3
 
 

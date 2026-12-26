@@ -27,6 +27,19 @@ def roc(pos: np.ndarray, neg: np.ndarray, points: int = 200) -> tuple[list[float
     return [round(float(v), 4) for v in fpr[pick]], [round(float(v), 4) for v in tpr[pick]], area
 
 
+def intervals(pos: np.ndarray, neg: np.ndarray, rate: float, rounds: int = 1000) -> dict:
+    """95 % intervals of the area and of the detection rate, by drawing the test windows again with replacement."""
+    rng = np.random.default_rng(0)
+    out = []
+    for _ in range(rounds):
+        p, n = rng.choice(pos, len(pos)), rng.choice(neg, len(neg))
+        out.append((roc(p, n)[2], at_false_alarms(p, n, rate)[1]))
+    lo, hi = np.quantile(out, [0.025, 0.975], axis=0)
+    return {
+        f"{k}_95": [round(float(a), 3), round(float(b), 3)] for k, a, b in zip(("auc", "detected"), lo, hi, strict=True)
+    }
+
+
 def at_false_alarms(pos: np.ndarray, neg: np.ndarray, rate: float) -> tuple[float, float]:
     """Threshold that lets through the given part of the backgrounds, and the detection rate at it."""
     cut = float(np.quantile(neg, 1 - rate))
@@ -41,11 +54,12 @@ def classification(net: Net, count: int, seed: int) -> dict:
     for name, score in (("network", p[:, 3]), ("comb", X[:, 0])):
         f, t, area = roc(score[d], score[~d])
         cut, hit = at_false_alarms(score[d], score[~d], 0.01)
-        by = {}
+        by: dict = {}
         for lo in np.arange(-20, 15, 5):
             m = d & (snr >= lo) & (snr < lo + 5)
             by[f"{lo} to {lo + 5} dB"] = round(float((score[m] > cut).mean()), 3)
         out[name] = {"auc": round(area, 4), "detected_at_1pct": round(hit, 4), "threshold_1pct": round(cut, 4)}
+        out[name] |= intervals(score[d], score[~d], 0.01)
         out[name] |= {"by_snr": by, "fpr": f, "tpr": t}
     guess = p.argmax(1)
     out["confusion"] = [[int(((y == a) & (guess == b)).sum()) for b in range(4)] for a in range(4)]
@@ -70,16 +84,16 @@ def surprises(net: Net, cut: float, count: int, seed: int) -> dict:
     }
 
 
-def alarms(net: Net, cut: float, minutes: int, seed: int) -> dict:
+def alarms(net: Net, minutes: int, seed: int) -> dict:
     """False alarms on backgrounds without a drone, one minute of each kind in turn."""
     rng = np.random.default_rng(seed)
     single = starts = 0
     for i in range(minutes):
-        rows = listen(background(rng, 60 * FS, CLASSES[i % 3]), net, cut)
-        single += sum(r["p"] > cut for r in rows)
+        rows = listen(background(rng, 60 * FS, CLASSES[i % 3]), net)
+        single += sum(r["p"] > net.threshold for r in rows)
         on = [r["alarm"] for r in rows]
         starts += sum(b and not a for a, b in zip([False, *on], on, strict=False))
-    return {"minutes": minutes, "windows_over_threshold": single, "alarms_3_of_5": starts}
+    return {"minutes": minutes, "threshold": net.threshold, "windows_over_threshold": single, "alarms_3_of_5": starts}
 
 
 def distance(net: Net, cut: float, count: int, seed: int) -> dict:
@@ -112,6 +126,7 @@ def two_microphones(count: int, seed: int) -> dict:
     angles, snrs = [0, 15, 30, 45, 60, 75, 85], [-20, -15, -10, -5, 0, 10]
     return {
         "spacing_m": gap,
+        "count": count,
         "angle_deg": angles,
         "error_deg_at_0_db": [round(float(np.median([one(a, 0) for _ in range(count)])), 2) for a in angles],
         "snr_db": snrs,
@@ -145,35 +160,52 @@ def four_microphones(count: int, seed: int) -> dict:
 
 
 def moving(net: Net, count: int, seed: int) -> dict:
-    """A drone that flies 300 m in 24 s: one wide square against three small squares whose directions are crossed."""
+    """A drone that flies 300 m in 24 s: one wide square of four microphones against three small squares, twelve in all.
+
+    The control: a drone that hangs still at the same places, in the same backgrounds, for the same wide square.
+    """
     rng = np.random.default_rng(seed)
-    wide, ang, pos, single = [], [], [], []
+    calm = np.random.default_rng(seed + 1000)  # its own numbers, so that the flights do not depend on the control
+    wide, ang, pos, single, still, still_far = [], [], [], [], [], []
+    flights: dict = {"three_squares_of_1m": [], "one_square_of_20m": [], "one_square_of_20m_still_drone": []}
     for i in range(count):
         kind = CLASSES[i % 3]
         f = flight(rng, nodes(PLACES), kind=kind)
         centres = f.mics.reshape(-1, 4, 2).mean(1)
+        first, first_wide = len(pos), len(wide)
         for r in follow(f, net):
             pos.append(np.linalg.norm(r["place"] - r["true"]))
             for c, a in zip(centres, r["angles"], strict=True):
                 ang.append(angle_between(np.array([np.cos(a), np.sin(a)]), r["true"] - c))
         g = flight(rng, square(20), kind=kind)
         big = Locator(g.mics, 400.0)
+        real = g.mics + calm.normal(0, PLACEMENT, g.mics.shape)
         for j in range(0, g.signals.shape[1] - WINDOW + 1, WINDOW):
             q = g.path[j + WINDOW // 2]
             wide.append(np.linalg.norm(big(g.signals[:, j : j + WINDOW]) - q))
+            quiet = propagate(drone(calm, WINDOW), np.linalg.norm(real - q, axis=1), LEVEL_DB)
+            still.append(np.linalg.norm(big(quiet + g.noise[:, j : j + WINDOW]) - q))
+            if np.linalg.norm(q) > 80:
+                still_far.append(still[-1])
             mid = j + WINDOW // 2
             single.append(np.linalg.norm(big(g.signals[:, mid - FS // 8 : mid + FS // 8]) - q))
+        for name, v in zip(flights, (pos[first:], wide[first_wide:], still[first_wide:]), strict=True):
+            flights[name].append(round(float(np.median(v)), 2))
 
     def two(v) -> list[float]:
         return [round(float(np.median(v)), 2), round(float(np.quantile(v, 0.9)), 2)]
 
     return {
         "flights": count,
+        "microphones": {"three_squares_of_1m": 12, "one_square_of_20m": 4},
+        "median_of_every_flight_m": flights,
         "median_and_90th_percentile": {
             "three_squares_of_1m_direction_deg": two(ang),
             "three_squares_of_1m_position_m": two(pos),
             "one_square_of_20m_whole_second_m": two(wide),
             "one_square_of_20m_quarter_second_m": two(single),
+            "one_square_of_20m_still_drone_m": two(still),
+            "one_square_of_20m_still_drone_beyond_80m_m": two(still_far),
         },
     }
 
@@ -199,14 +231,14 @@ def run(out: Path | None = None, model: Path | None = None, quick: bool = False,
     k = 10 if quick else 1
     say("training on synthetic windows")
     net = train(4000 // k)
-    if model:
-        net.save(model)
     res: dict = {"note": "synthetic sound only; a teaching demo, not DDDS", "training_windows": 4000 // k}
     res["classification"] = classification(net, 3000 // k, 101)
-    cut = res["classification"]["network"]["threshold_1pct"]
+    cut = net.threshold = res["classification"]["network"]["threshold_1pct"]
+    if model:
+        net.save(model)
     for name, job in (
         ("surprises", lambda: surprises(net, cut, 200 // k, 102)),
-        ("alarms", lambda: alarms(net, cut, 21 // k, 103)),
+        ("alarms", lambda: alarms(net, 21 // k, 103)),
         ("distance", lambda: distance(net, cut, 150 // k, 104)),
         ("two_microphones", lambda: two_microphones(40 // k, 105)),
         ("four_microphones", lambda: four_microphones(30 // k, 106)),
