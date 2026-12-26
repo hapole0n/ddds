@@ -119,7 +119,7 @@ def dataset(rng: np.random.Generator, count: int, snr: tuple[float, float] = (-1
     return np.array(X), np.array(y), np.array(s)
 
 
-def train(count: int = 6000, seed: int = 1) -> Net:
+def train(count: int = 4000, seed: int = 1) -> Net:
     """Training from nothing on synthetic windows."""
     X, y, _ = dataset(np.random.default_rng(seed), count)
     return Net().fit(X, y)

@@ -198,19 +198,19 @@ def run(out: Path | None = None, model: Path | None = None, quick: bool = False,
     """Train, measure, write results.json. quick: a tenth of everything, for a check."""
     k = 10 if quick else 1
     say("training on synthetic windows")
-    net = train(6000 // k)
+    net = train(4000 // k)
     if model:
         net.save(model)
-    res: dict = {"note": "synthetic sound only; a teaching demo, not DDDS", "training_windows": 6000 // k}
-    res["classification"] = classification(net, 4000 // k, 101)
+    res: dict = {"note": "synthetic sound only; a teaching demo, not DDDS", "training_windows": 4000 // k}
+    res["classification"] = classification(net, 3000 // k, 101)
     cut = res["classification"]["network"]["threshold_1pct"]
     for name, job in (
-        ("surprises", lambda: surprises(net, cut, 300 // k, 102)),
-        ("alarms", lambda: alarms(net, cut, 30 // k, 103)),
-        ("distance", lambda: distance(net, cut, 300 // k, 104)),
-        ("two_microphones", lambda: two_microphones(60 // k, 105)),
-        ("four_microphones", lambda: four_microphones(50 // k, 106)),
-        ("moving", lambda: moving(net, 9 // min(k, 9), 108)),
+        ("surprises", lambda: surprises(net, cut, 200 // k, 102)),
+        ("alarms", lambda: alarms(net, cut, 21 // k, 103)),
+        ("distance", lambda: distance(net, cut, 150 // k, 104)),
+        ("two_microphones", lambda: two_microphones(40 // k, 105)),
+        ("four_microphones", lambda: four_microphones(30 // k, 106)),
+        ("moving", lambda: moving(net, 6 // min(k, 6), 108)),
         ("clocks", lambda: clocks(50 // k, 107)),
     ):
         say(name)
