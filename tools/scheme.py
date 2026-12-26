@@ -31,7 +31,7 @@ def window(x, y, w, h, title, colour="#000080"):
          f'<path d="M{x},{y + h} H{x + w} V{y}" fill="none" stroke="#000" stroke-width="2"/>',
          f'<rect x="{x + 4}" y="{y + 4}" width="{w - 8}" height="26" fill="{colour}"/>',
          f'<text x="{x + 14}" y="{y + 22}" font-size="16" font-weight="bold" fill="#fff">{title}</text>']
-    for i, t in enumerate(("x", "", "")):
+    for i in range(3):
         bx = x + w - 26 - i * 22
         p.append(f'<rect x="{bx}" y="{y + 8}" width="18" height="18" fill="#c0c0c0" stroke="#000"/>')
         if i == 0:

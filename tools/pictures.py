@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from importlib.resources import files
 from pathlib import Path
@@ -20,18 +21,17 @@ sys.path.insert(0, str(ROOT / "tools" / "style"))
 
 import numpy as np  # noqa: E402
 import okna as o  # noqa: E402
-from matplotlib import colormaps  # noqa: E402
-from okna import BLACK, GOLD, GRID, NAVY, RED, SCOPE, SHADOW, WHITE, Box  # noqa: E402
-from ostre import Ostry, kadr, klip, zapisz  # noqa: E402
-from PIL import Image  # noqa: E402
-from wykres import okno, plt  # noqa: E402
-
 from dronehear import FS  # noqa: E402
 from dronehear.classifier import Net  # noqa: E402
 from dronehear.locate import cross  # noqa: E402
 from dronehear.scene import PLACES, flight, follow, nodes  # noqa: E402
 from dronehear.spectrum import comb, spectrogram, whiten  # noqa: E402
 from dronehear.synth import drone, generator  # noqa: E402
+from matplotlib import colormaps  # noqa: E402
+from okna import BLACK, GOLD, GRID, NAVY, RED, SCOPE, SHADOW, WHITE, Box  # noqa: E402
+from ostre import Ostry, kadr, klip, zapisz  # noqa: E402
+from PIL import Image  # noqa: E402
+from wykres import okno, plt  # noqa: E402
 
 ASSETS, PHOTOS, DIARY = ROOT / "docs/assets", ROOT / "docs/photos", ROOT / "docs/diary"
 FILMS = ROOT / "films"
@@ -156,39 +156,46 @@ def krakow():
     pair("krakow", ("sound_krakow.avi", "wave", a), ("map_krakow.avi", "globe", b), n, fps, "27.03.2026")
 
 
-def arena():
-    """The detector of AeroRozum: the film, and a magnifying window that follows the yellow box."""
-    fps, n = 8, 72
-    w, h = 560, 315
-    frames = klip(FILMS / "nokia_arena_detector.mp4", 4.3, n / fps, fps, w, h, denoise="hqdn3d=1:1:2:2", ostrosc=0.4)
-    n = len(frames)
-    spots, last = [], None
-    for f in frames:
-        a = np.asarray(f).astype(int)
-        yellow = (a[..., 0] > 150) & (a[..., 1] > 150) & (a[..., 2] < 110)
-        yellow[:70, :480] = False  # the text in the corner
-        yellow[430:] = False
-        ys, xs = np.nonzero(yellow)
-        if len(xs) > 40:
-            last = (float(np.median(xs)), float(np.median(ys)))
-        spots.append(last)
-    first = next(p for p in spots if p)
-    spots = np.array([p or first for p in spots])
-    smooth = np.array([spots[max(0, i - 1) : i + 2].mean(0) for i in range(n)])
+def yellow_boxes(path: Path, t0: float, dur: float, fps: int) -> list[tuple[float, float] | None]:
+    """Centre of the yellow box that the detector drew, as a part of the width and height, or None without a box."""
+    cmd = ["ffmpeg", "-v", "error", "-ss", str(t0), "-t", str(dur), "-i", str(path), "-vf", f"fps={fps}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    raw = np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.uint8).reshape(-1, 360, 640, 3).astype(int)
     out = []
-    for i, f in enumerate(frames):
-        s = Ostry(840, 400)
-        s.player(8, 8, w + 10, h + 53, "nokia_arena_detector.avi", "camera", f, i / (n - 1), clock(i / fps), active=False)
+    for a in raw:
+        m = (a[..., 0] > 120) & (a[..., 1] > 120) & (np.minimum(a[..., 0], a[..., 1]) - a[..., 2] > 75)
+        m[:26, :260] = False  # text in the corner
+        m[:, 620:] = False  # an advertisement
+        c = np.pad(m.astype(int).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+        n = c[22:, 22:] - c[:-22, 22:] - c[22:, :-22] + c[:-22, :-22]
+        y, x = np.unravel_index(int(n.argmax()), n.shape)
+        ys, xs = np.nonzero(m[y : y + 22, x : x + 22])
+        out.append(((x + xs.mean()) / 640, (y + ys.mean()) / 360) if n.max() >= 14 else None)
+    return out
+
+
+def arena():
+    """The detector of AeroRozum: the film, and a magnifying window that follows the drone from box to box."""
+    fps, dur = 8, 9.0
+    w, h = 560, 315
+    film = FILMS / "nokia_arena_detector.mp4"
+    frames = klip(film, 4.3, dur, fps, w, h, denoise="hqdn3d=1:1:2:2", ostrosc=0.4)
+    spots = yellow_boxes(film, 4.3, dur, fps)
+    n = min(len(frames), len(spots))
+    seen = [i for i in range(n) if spots[i]]
+    way = np.stack([np.interp(np.arange(n), seen, [spots[i][k] for i in seen]) for k in (0, 1)], 1)
+    out = []
+    for i, f in enumerate(frames[:n]):
+        s = Ostry(840, 412)
+        s.player(8, 8, w + 10, h + 53, "arena.avi", "camera", f, i / (n - 1), clock(i / fps), active=False)
         c = s.window(588, 40, 244, 250, "zoom x4", "camera_photo", status=["follows the yellow box"])
         b = Box(c.x + 1, c.y + 1, c.w - 2, c.h - 2)
-        q = 4
-        cw, ch = 2 * b.w / q, 2 * b.h / q
-        x = min(max(smooth[i][0] - cw * 0.45, 0), f.width - cw)
-        y = min(max(smooth[i][1] - ch * 0.5, 0), f.height - ch)
+        cw, ch = b.w / 2, b.h / 2
+        x = min(max(way[i][0] * f.width - cw / 2, 0), f.width - cw)
+        y = min(max(way[i][1] * f.height - ch / 2, 0), f.height - ch)
         s.foto(b, f.resize((2 * b.w, 2 * b.h), Image.LANCZOS, box=(x, y, x + cw, y + ch)))
-        s.taskbar([("camera", "nokia_arena_detector.avi"), ("camera_photo", "zoom")], "10.06.2026", active=1)
+        s.taskbar([("camera", "arena.avi"), ("camera_photo", "zoom x4")], "10.06.2026", active=1)
         out.append(s.gotowa())
-    print("arena", zapisz(out, ASSETS / "arena.webp", 1000 // fps, 62) / 1e6)
+    print("arena", len(seen), "boxes in", n, "frames", zapisz(out, ASSETS / "arena.webp", 1000 // fps, 62) / 1e6)
 
 
 def photo_window(s, x, y, w, h, title, icon, path, cx=0.5, cy=0.5, zoom=1.0, status=None, active=True):
@@ -204,7 +211,7 @@ def events_photos():
     s.taskbar([("photos", "rzeszow.jpg"), ("cup", "tampere.jpg")], "2026", active=1)
     Image.fromarray(s.gotowa()).save(ASSETS / "stages.webp", quality=88, method=6)
     s = Ostry(840, 352)
-    photo_window(s, 8, 8, 548, 306, "four_detectors.jpg", "camera", PHOTOS / "tampere-detectors.webp", 0.5, 0.5, status=["Nokia Arena: colour, close up, heat, and the probability of a drone from the sound"], active=False)
+    photo_window(s, 8, 8, 548, 306, "four_detectors.jpg", "camera", PHOTOS / "tampere-detectors.webp", 0.5, 0.5, status=["Nokia Arena: colour, close up, heat, and the probability of a drone in time"], active=False)
     photo_window(s, 562, 8, 270, 306, "ddds_in_tampere.jpg", "photos", PHOTOS / "tampere-three.webp", 0.5, 0.62, status=["DDDS in Tampere"])
     s.taskbar([("camera", "four_detectors.jpg"), ("photos", "ddds_in_tampere.jpg")], "06.2026", active=1)
     Image.fromarray(s.gotowa()).save(ASSETS / "tampere.webp", quality=88, method=6)
@@ -468,7 +475,7 @@ def events_map():
         a = np.array(p["points"])
         here = p["name"] in {"Poland", "Finland"}
         ax.fill(a[:, 0], a[:, 1], facecolor="#f7e7bd" if here else "#e6e6e0", edgecolor="#808080", lw=0.7)
-    for name, x, y, text, dx, dy, ha in (
+    for _, x, y, text, dx, dy, ha in (
         ("Rzeszów", 22.0, 50.04, "Rzeszów, 6-8 March\n2nd of 16", 14, -4, "left"),
         ("Kraków", 19.94, 50.06, "Kraków, 26-28 March\nno prize", -14, -4, "right"),
         ("Tampere", 23.76, 61.5, "Tampere, 9-11 June\n2nd of 18, with AeroRozum", -14, -6, "right"),

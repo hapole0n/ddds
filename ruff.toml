@@ -5,3 +5,4 @@ extend-exclude = ["tools/style", "demo"]
 
 [lint]
 select = ["E", "F", "W", "I", "B"]
+ignore = ["E501"]
