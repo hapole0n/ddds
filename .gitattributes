@@ -4,3 +4,4 @@
 *.png binary
 *.ttf binary
 *.npz binary
+*.ipynb linguist-documentation
