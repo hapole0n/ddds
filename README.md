@@ -12,13 +12,13 @@
 
 DDDS finds small, low flying drones, first of all by their sound. It listens with 4 to 8 microphones, says whether it hears a drone, and shows the direction on a radar. In 2026 it took 2nd place of 16 at Detect and Defend in Rzeszów and, together with the team AeroRozum, 2nd place in the counter-UAS challenge in Tampere.
 
-**The code is not public: this is my own development and I keep it for the product.** This page shows what the system does. The folder [`demo/`](demo) has a separate, small teaching program about the same physics, written for this page.
+**The code is not public, I keep it for the product.** DDDS is my idea, and friends come to hackathons with me and help with everything. This page shows what the system does. The folder [`demo/`](demo) has a separate, small teaching program about the same physics, written for this page.
 
 I am looking for people for the team (sound and neural networks, hardware, C or C++ and firmware) and for investors: [Join or invest](#join-or-invest), mail@kropyva.com.
 
 ![Second place in Rzeszow and the award in Tampere](docs/assets/stages.webp)
 
-<sub>Left: the team of the weekend on the stage in Rzeszów. Right: the award in Tampere. Photos: European Defense Tech Hub (Rzeszów), Ultrahack (Tampere).</sub>
+<sub>Left: the team of the weekend and Benjamin, who organised the hackathon, on the stage in Rzeszów. Right: the award in Tampere. Photos: European Defense Tech Hub (Rzeszów), Ultrahack (Tampere).</sub>
 
 ## What worked live
 
@@ -27,7 +27,7 @@ At the demonstrations DDDS ran on one laptop with 4 to 8 external microphones co
 - **Recognising a drone by its sound.** A neural network on the sound tells a drone from the wind, a car and a generator.
 - **The direction to the drone,** from the differences between the times at which the sound reaches the microphones.
 - **The radar on the screen.** In the radar film at the top a phone plays a drone, and the radar turns from blue to magenta.
-- **The map on the screen.** In Kraków it was shown with simulated nodes and drones, not with real ones.
+- **The map on the screen.** It has shown a real drone too. In Kraków, on the picture below, the nodes and drones were simulated.
 
 ![Krakow: the live spectrogram of the sound, and the map of DDDS with a simulation](docs/assets/krakow.webp)
 

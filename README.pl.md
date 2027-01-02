@@ -12,13 +12,13 @@
 
 DDDS wykrywa małe, nisko lecące drony, przede wszystkim po dźwięku. Słucha przez 4 do 8 mikrofonów, mówi, czy słyszy drona, i pokazuje na radarze kierunek, z którego dobiega dźwięk. W 2026 roku zajął 2. miejsce z 16 na Detect and Defend w Rzeszowie, a razem z zespołem AeroRozum 2. miejsce w zadaniu Counter UAS w Tampere.
 
-**Kod nie jest publiczny: to moja własna praca i zachowuję ją na potrzeby produktu.** Ta strona pokazuje, co system robi. W folderze [`demo/`](demo) jest osobny, mały program do nauki o tej samej fizyce, napisany na potrzeby tej strony.
+**Kod nie jest publiczny, zachowuję go dla produktu.** DDDS to mój pomysł, a koledzy jeżdżą ze mną na hackathony i pomagają we wszystkim. Ta strona pokazuje, co system robi. W folderze [`demo/`](demo) jest osobny, mały program do nauki o tej samej fizyce, napisany na potrzeby tej strony.
 
 Szukam osób do zespołu (dźwięk i sieci neuronowe, sprzęt, C lub C++ i oprogramowanie wbudowane) oraz inwestorów: [Dołącz albo zainwestuj](#dołącz-albo-zainwestuj), mail@kropyva.com.
 
 ![Drugie miejsce w Rzeszowie i nagroda w Tampere](docs/assets/stages.webp)
 
-<sub>Po lewej zespół z tamtego weekendu na scenie w Rzeszowie, po prawej wręczenie nagrody w Tampere. Zdjęcia: European Defense Tech Hub (Rzeszów), Ultrahack (Tampere).</sub>
+<sub>Po lewej na scenie w Rzeszowie zespół z tamtego weekendu i Benjamin, organizator hackathonu, po prawej wręczenie nagrody w Tampere. Zdjęcia: European Defense Tech Hub (Rzeszów), Ultrahack (Tampere).</sub>
 
 ## Co działało na żywo
 
@@ -27,7 +27,7 @@ Na pokazach DDDS pracował na jednym laptopie, do którego było podłączonych 
 - **Rozpoznanie drona po dźwięku.** Sieć neuronowa odróżnia drona od wiatru, samochodu i agregatu prądotwórczego.
 - **Kierunek do drona,** wyznaczony z różnic czasu, w jakim dźwięk dociera do poszczególnych mikrofonów.
 - **Radar na ekranie.** Na filmie z radarem u góry telefon odtwarza dźwięk drona, a radar zmienia kolor z niebieskiego na purpurowy.
-- **Mapa na ekranie.** W Krakowie pokazaliśmy ją z symulowanymi węzłami i dronami, a nie z prawdziwymi.
+- **Mapa na ekranie.** Pokazywała też prawdziwego drona. W Krakowie, na zdjęciu poniżej, węzły i drony były symulowane.
 
 ![Kraków: spektrogram dźwięku na żywo i mapa DDDS z symulacją](docs/assets/krakow.webp)
 
