@@ -184,7 +184,7 @@ Films in full length are in the [release](https://github.com/hapole0n/ddds/relea
 
 ## Join or invest
 
-The team now: Oleh Kropyva (founder) and Dmytro Verheles. I am looking for people for:
+The team now: Oleh Kropyva (founder) and Dmytro Verheles. I am looking for people in:
 
 - sound and neural networks,
 - hardware and circuit boards,
